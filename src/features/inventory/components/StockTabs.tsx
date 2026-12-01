@@ -28,11 +28,19 @@ export function StockTabs({ active }: { active: StockTab }) {
   return (
     <Flex
       gap="1"
-      borderBottomWidth="1px"
-      borderColor="gray.75"
+      // The line under the tabs is a shadow, not a border, so the active
+      // tab's underline sits on it without spilling out: a spill made the
+      // row scrollable up and down and showed a scrollbar.
+      boxShadow="inset 0 -1px 0 {colors.gray.75}"
       role="tablist"
       aria-label="Stock"
+      // Swipes sideways on a narrow phone, with no scrollbar showing.
       overflowX="auto"
+      overflowY="hidden"
+      css={{
+        scrollbarWidth: "none",
+        "&::-webkit-scrollbar": { display: "none" },
+      }}
     >
       {TABS.map((tab) => {
         const isActive = tab.value === active;
@@ -44,7 +52,6 @@ export function StockTabs({ active }: { active: StockTab }) {
             aria-selected={isActive}
             px="3"
             py="2"
-            mb="-1px"
             fontSize="14px"
             whiteSpace="nowrap"
             fontWeight={isActive ? "600" : "500"}

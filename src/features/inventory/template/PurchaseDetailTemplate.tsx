@@ -6,7 +6,6 @@ import ConsentDialog from "@/components/common/ConsentDialog";
 import { PageHeader } from "@/components/common/PageHeader";
 import SectionLoader from "@/components/common/SectionLoader";
 import { CustomTable } from "@/components/table";
-import { formatAccountLabel } from "@/features/settings/components/account-details/AccountSelect";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useLeaveDeletedRecord } from "@/hooks/useLeaveDeletedRecord";
 import { RouteConstants } from "@/shared/constants/routes";
@@ -19,18 +18,46 @@ import {
 import { ListCard, TwoLines, useStockAccess } from "../components/StockBits";
 import { formatDay, formatQty } from "../utils/stock";
 
-function Fact({ label, value }: { label: string; value: React.ReactNode }) {
+function Fact({
+  label,
+  value,
+  sub,
+}: {
+  label: string;
+  value: React.ReactNode;
+  /** A quieter second line, e.g. the bank under an account's name. */
+  sub?: React.ReactNode;
+}) {
   return (
-    <Box>
+    <Box minW="0">
       <Text fontSize="12px" color="gray.300">
         {label}
       </Text>
-      <Text fontSize="14px" color="gray.500" fontWeight="500">
+      <Text fontSize="14px" color="gray.500" fontWeight="500" lineClamp={2}>
         {value || "—"}
       </Text>
+      {sub && (
+        <Text fontSize="12px" color="gray.300" mt="0.5" truncate>
+          {sub}
+        </Text>
+      )}
     </Box>
   );
 }
+
+/** "Zenith Bank ••6789": the line under an account's name. Cash has none. */
+const bankLine = (account: {
+  type?: string | null;
+  bankName?: string | null;
+  accountNumber?: string | null;
+}) => {
+  if (account.type === "CASH") return undefined;
+  const last4 = account.accountNumber?.slice(-4);
+  return (
+    [account.bankName, last4 ? `••${last4}` : ""].filter(Boolean).join(" ") ||
+    undefined
+  );
+};
 
 export function PurchaseDetailTemplate() {
   const { id = "" } = useParams();
@@ -166,10 +193,10 @@ export function PurchaseDetailTemplate() {
             />
             <Fact
               label="Paid from"
-              value={
-                purchase.paidThroughAccount
-                  ? formatAccountLabel(purchase.paidThroughAccount)
-                  : null
+              value={purchase.paidThroughAccount?.accountName ?? null}
+              sub={
+                purchase.paidThroughAccount &&
+                bankLine(purchase.paidThroughAccount)
               }
             />
             <Fact
