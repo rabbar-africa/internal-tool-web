@@ -79,7 +79,11 @@ export function StatCardsGrid({
         icon={<MonitorArrowUp width="22px" height="22px" color="#4F9D77" />}
         iconBg="#EBF4EF"
         trend={(s?.netProfit ?? 0) >= 0 ? "up" : "down"}
-        trendValue="Collected less expenses"
+        trendValue={
+          s?.stockUsed
+            ? "Collected less expenses and parts used"
+            : "Collected less expenses"
+        }
       />
     ),
     visible.finance && has(s?.expenses) && (
@@ -90,7 +94,11 @@ export function StatCardsGrid({
         value={s?.expenses != null && countMoney(s.expenses)}
         icon={<NoteIcon width="22px" height="22px" color="#C1665A" />}
         iconBg="#FBEEEC"
-        trendValue={plural(s?.expenseCount ?? 0, "expense")}
+        trendValue={
+          s?.stockUsed
+            ? `${plural(s?.expenseCount ?? 0, "expense")} · + ${money(s.stockUsed)} parts from stock`
+            : plural(s?.expenseCount ?? 0, "expense")
+        }
       />
     ),
     visible.invoices && has(s?.overdue) && (

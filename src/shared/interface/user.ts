@@ -18,6 +18,7 @@ export type KnownPermissionSubject =
   | "inspections"
   | "checklists"
   | "items"
+  | "inventory"
   | "invoices"
   | "quotations"
   | "credit_notes"

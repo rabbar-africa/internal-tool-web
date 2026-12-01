@@ -157,7 +157,8 @@ export function vatPayload(
   value: VatValue,
   options: {
     registered: boolean;
-    original?: Expense;
+    /** The record being edited: an expense, or a stock purchase. */
+    original?: Pick<Expense, "tax">;
     price: number;
     taxes: IOrgTax[];
   },

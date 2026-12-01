@@ -37,7 +37,7 @@ const validationSchema = Yup.object({
 });
 
 const PRODUCT_TYPE_OPTIONS = [
-  { label: "Goods", value: "GOODS" },
+  { label: "Goods", value: "PRODUCT" },
   { label: "Service", value: "SERVICE" },
 ];
 

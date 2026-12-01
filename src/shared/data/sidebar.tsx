@@ -13,6 +13,7 @@ import { GearIcon } from "@/assets/custom/GearIcon";
 import { ShieldCheckIcon } from "@/assets/custom/ShieldCheckIcon";
 import { BellSimpleRingingIcon } from "@/assets/custom/BellSimpleRingingIcon";
 import { ArrowLeftRightIcon } from "@/assets/custom/ArrowLeftRightIcon";
+import { Archive } from "@/assets/custom/Archive";
 import type { PageKey } from "@/shared/constants/access";
 
 export interface SideBarItem {
@@ -112,6 +113,15 @@ export const sideBarGroups: SideBarGroup[] = [
         slug: "job-cards",
         paths: [RouteConstants.jobCards.base.path],
         page: "jobCards",
+      },
+      {
+        name: "Stock",
+        icon: Archive,
+        href: RouteConstants.stock.base.path,
+        slug: "stock",
+        // The shelf, purchases, parts used and counts.
+        paths: ["/stock"],
+        page: "stock",
       },
       {
         name: "Inspections",

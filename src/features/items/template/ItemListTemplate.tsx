@@ -12,6 +12,10 @@ import { formatCurrency } from "@/utils/calculations";
 import { useGetItemsQuery } from "@/features/items/api/query";
 import { useUrlState } from "@/hooks/useUrlState";
 import { EditItemModal } from "@/features/items/components/item-list/EditItemModal";
+import { TrackItemModal } from "@/features/inventory/components/TrackItemModal";
+import { useStockAccess } from "@/features/inventory/components/StockBits";
+import { formatQty } from "@/features/inventory/utils/stock";
+import { usePermissions } from "@/hooks/usePermissions";
 
 interface ApiItem {
   id: string;
@@ -22,10 +26,13 @@ interface ApiItem {
   productType: string;
   unit: string | null;
   status: string;
+  organizationId?: string | null;
+  trackInventory?: boolean;
+  quantityOnHand?: string | number;
 }
 
 const PRODUCT_TYPE_STYLES: Record<string, { bg: string; color: string }> = {
-  GOODS: { bg: "blue.50", color: "blue.600" },
+  PRODUCT: { bg: "blue.50", color: "blue.600" },
   SERVICE: { bg: "purple.50", color: "purple.600" },
 };
 
@@ -38,10 +45,17 @@ const columns: ColumnDef<ApiItem>[] = [
   {
     accessorKey: "name",
     header: "Name",
-    cell: ({ getValue }) => (
-      <Text textStyle="small-regular" color="gray.500" fontWeight="500">
-        {getValue() as string}
-      </Text>
+    cell: ({ row }) => (
+      <Stack gap="0">
+        <Text textStyle="small-regular" color="gray.500" fontWeight="500">
+          {row.original.name}
+        </Text>
+        {row.original.trackInventory && (
+          <Text fontSize="12px" color="gray.300">
+            {formatQty(Number(row.original.quantityOnHand ?? 0))} on the shelf
+          </Text>
+        )}
+      </Stack>
     ),
   },
   {
@@ -150,6 +164,9 @@ export function ItemListTemplate() {
   const [filters, setFilters] = useUrlState(FILTER_SCHEMA, { replace: true });
   const [searchInput, setSearchInput] = useState(filters.search);
   const [editItem, setEditItem] = useState<ApiItem | null>(null);
+  const [trackItem, setTrackItem] = useState<ApiItem | null>(null);
+  const stock = useStockAccess();
+  const { has } = usePermissions();
 
   const tableActions = useMemo<TableAction<ApiItem>[]>(
     () => [
@@ -158,8 +175,25 @@ export function ItemListTemplate() {
         value: "edit",
         onClick: (item) => setEditItem(item),
       },
+      {
+        label: "Keep in stock",
+        value: "track",
+        // Only a product, and only once (a catalog item gets its own copy).
+        hidden: (item) =>
+          !stock.canUpdate ||
+          item.productType !== "PRODUCT" ||
+          Boolean(item.trackInventory),
+        onClick: (item) => setTrackItem(item),
+      },
+      {
+        label: "Stock history",
+        value: "stock",
+        hidden: (item) => !item.trackInventory || !has("read:inventory"),
+        onClick: (item) =>
+          navigate(RouteConstants.stock.item.generate({ id: item.id })),
+      },
     ],
-    [],
+    [stock.canUpdate, has, navigate],
   );
 
   const { data, isLoading } = useGetItemsQuery({
@@ -265,6 +299,15 @@ export function ItemListTemplate() {
           </Box>
         </Box>
       </Stack>
+
+      <TrackItemModal
+        open={Boolean(trackItem)}
+        preset={trackItem}
+        onClose={() => setTrackItem(null)}
+        onTracked={(item) =>
+          navigate(RouteConstants.stock.item.generate({ id: item.id }))
+        }
+      />
 
       {editItem && (
         <EditItemModal

@@ -16,7 +16,11 @@ export type ActivityEntityType =
   | "expense"
   | "transfer"
   | "bank_account"
-  | "tax";
+  | "tax"
+  | "item"
+  | "stock_purchase"
+  | "stock_issue"
+  | "stock_adjustment";
 
 export type ActivityValue = string | number | boolean | null;
 

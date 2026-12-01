@@ -17,6 +17,10 @@ export const ENTITY_LABELS: Record<ActivityEntityType, string> = {
   transfer: "Transfers",
   bank_account: "Bank accounts",
   tax: "Taxes",
+  item: "Items",
+  stock_purchase: "Stock purchases",
+  stock_issue: "Parts used",
+  stock_adjustment: "Stock counts",
 };
 
 export const SOURCE_LABELS: Record<ActivitySource, string> = {
@@ -39,6 +43,17 @@ export const SOURCE_OPTIONS: Array<{ label: string; value: ActivitySource }> = [
 
 /** "Deleted", "Voided"… — the verb, for the badge on each entry. */
 export function actionVerb(action: string): string {
+  // Stock's actions read differently from the money records' same verbs.
+  const whole: Record<string, string> = {
+    "stock.opening_set": "Opening stock set",
+    "stock.issued": "Taken off the shelf",
+    "stock.issue_updated": "Parts used edited",
+    "stock.returned": "Returned to the shelf",
+    "stock.adjusted": "Stock counted",
+    "item.tracking_on": "Stock tracking on",
+    "item.tracking_off": "Stock tracking off",
+  };
+  if (whole[action]) return whole[action];
   const verb = action.split(".")[1] ?? action;
   const words: Record<string, string> = {
     created: "Created",
@@ -94,6 +109,14 @@ export function entityHref(
       return RouteConstants.settings.accountDetails.path;
     case "tax":
       return RouteConstants.settings.taxes.path;
+    case "item":
+      return RouteConstants.stock.item.generate({ id });
+    case "stock_purchase":
+      return RouteConstants.stock.purchaseDetail.generate({ id });
+    case "stock_issue":
+      return RouteConstants.stock.issues.path;
+    case "stock_adjustment":
+      return RouteConstants.stock.countDetail.generate({ id });
     case "customer":
       return RouteConstants.customers.detail.generate({ id });
     case "job_card":
@@ -144,6 +167,11 @@ const FIELD_LABELS: Record<string, string> = {
   percent: "Rate",
   isDefault: "Default",
   isActive: "Active",
+  quantity: "How many",
+  technicianId: "Taken by",
+  invoiceLineItemId: "Invoice item",
+  reorderLevel: "Reorder level",
+  partNumber: "Part number",
 };
 
 export const fieldLabel = (field: string) =>

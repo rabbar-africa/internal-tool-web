@@ -115,9 +115,11 @@ export function InvoiceCostsPanel({ invoiceId }: InvoiceCostsPanelProps) {
           </Text>
           <Text textStyle="tiny-regular" color="gray.300">
             {hasCosts
-              ? `Spent ${formatMoney(costs.totals.spent)} · margin ${formatMoney(
-                  costs.totals.margin,
-                )}`
+              ? `Spent ${formatMoney(costs.totals.spent)}${
+                  costs.totals.fromStock
+                    ? ` (${formatMoney(costs.totals.fromStock)} parts from stock)`
+                    : ""
+                } · margin ${formatMoney(costs.totals.margin)}`
               : "No costs recorded yet. Record what you spent to see the margin on each item."}
           </Text>
         </Box>

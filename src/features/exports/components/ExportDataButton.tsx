@@ -19,7 +19,9 @@ export function ExportDataButton({
   const [open, setOpen] = useState(false);
   const { data } = useGetExportCatalogQuery();
   const catalog = data?.data;
-  const firstModule = catalog?.modules[0]?.key;
+  const firstModule = (
+    catalog?.modules.find((m) => !m.locked) ?? catalog?.modules[0]
+  )?.key;
   if (!catalog || !firstModule) return null;
 
   return (

@@ -11,6 +11,7 @@ import { PaymentRoutes } from "@/features/payments/routes";
 import { CustomerRoutes } from "@/features/customers/routes";
 import { PaperworkRoutes } from "@/features/paperwork/routes";
 import { ItemRoutes } from "@/features/items/routes";
+import { StockRoutes } from "@/features/inventory/routes";
 import { ExpenseRoutes } from "@/features/expenses/routes";
 import { RecurringExpenseRoutes } from "@/features/recurring-expenses/routes";
 import { BankingRoutes } from "@/features/banking/routes";
@@ -51,6 +52,7 @@ export const DashboardRoutes: RouteObject = {
     ...CustomerRoutes,
     ...PaperworkRoutes,
     ...ItemRoutes,
+    ...StockRoutes,
     ...ExpenseRoutes,
     ...RecurringExpenseRoutes,
     ...BankingRoutes,

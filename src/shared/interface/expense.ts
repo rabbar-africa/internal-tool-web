@@ -1,3 +1,4 @@
+import type { PartFromStock } from "@/shared/interface/inventory";
 import type { IBaseFilter } from "./filter";
 import { PaymentModeDto } from "./payment";
 import type { IAccountRef } from "./settings";
@@ -227,6 +228,8 @@ export interface InvoiceCosts {
     spent: number;
     margin: number;
     expenses: InvoiceCostExpense[];
+    /** Parts from stock on this item (in `spent`). */
+    fromStock?: PartFromStock[];
   }>;
   /**
    * Items bought together for one price. There's no spent or margin per item,
@@ -240,8 +243,13 @@ export interface InvoiceCosts {
     expenses: InvoiceCostExpense[];
   }>;
   /** Costs not tied to a current line: other costs, or removed items. */
-  other: { spent: number; expenses: InvoiceCostExpense[] };
-  totals: { billed: number; spent: number; margin: number };
+  other: {
+    spent: number;
+    expenses: InvoiceCostExpense[];
+    fromStock?: PartFromStock[];
+  };
+  /** `fromStock`: the part of `spent` that came off the shelf. */
+  totals: { billed: number; spent: number; margin: number; fromStock?: number };
 }
 
 /**
@@ -275,6 +283,17 @@ export interface RecordInvoiceCostsPayload {
     invoiceLineItemIds: string[];
     amount: number;
     categoryId?: string;
+  }>;
+  /**
+   * Parts off the shelf, saved with the expenses (all or none). The item
+   * defaults to the line's own. Needs `create inventory` and Premium.
+   */
+  fromStock?: Array<{
+    invoiceLineItemId: string;
+    quantity: number;
+    itemId?: string;
+    technicianId?: string;
+    note?: string;
   }>;
 }
 

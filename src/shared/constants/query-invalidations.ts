@@ -95,6 +95,22 @@ const COSTS = [
   [k.analytics.dashboard],
 ] as const;
 
+/**
+ * Stock on the shelf. Every stock write can re-cost later issues (a purchase
+ * entered late, a count), so every stock view is out of date at once.
+ */
+const STOCK = [
+  [k.stock.items],
+  [k.stock.ledger],
+  [k.stock.purchases],
+  [k.stock.purchase],
+  [k.stock.issues],
+  [k.stock.adjustments],
+  [k.stock.adjustment],
+  [k.items.getAll],
+  [k.items.getById],
+] as const;
+
 /** A new document takes the next number, so the next form needs the one after. */
 const NUMBER_SERIES = [[k.organizations.transactionSeries]] as const;
 
@@ -173,6 +189,18 @@ export const invalidates = {
   paymentCreated: join(INVOICE_RECORDS, RECEIVABLES, ACCOUNTS, NUMBER_SERIES),
 
   expense: join(COSTS, ACCOUNTS),
+
+  /** Tracking on or off, or opening stock: only the shelf moves. */
+  stockItem: join(STOCK),
+  /**
+   * A purchase is money out of an account, and can re-cost the parts issued
+   * after it (so job and invoice costs move too).
+   */
+  stockPurchase: join(STOCK, COSTS, ACCOUNTS),
+  stockPurchaseCreated: join(STOCK, COSTS, ACCOUNTS, NUMBER_SERIES),
+  /** Parts used, returned or counted: costs on jobs, invoices and the P&L. */
+  stockMovement: join(STOCK, COSTS),
+  stockCountCreated: join(STOCK, COSTS, NUMBER_SERIES),
   /**
    * The list itself, and everything that shows a category's name: renaming
    * one renames it on every expense, and deleting with "move to" moves them.
@@ -184,6 +212,8 @@ export const invalidates = {
     [[k.accountStatements.business]],
   ),
   expenseCreated: join(COSTS, ACCOUNTS, NUMBER_SERIES),
+  /** The invoice costs form can take parts off the shelf too. */
+  invoiceCostsRecorded: join(COSTS, ACCOUNTS, NUMBER_SERIES, STOCK),
 
   /** A transfer moves both accounts' statements. */
   accountTransfer: join(

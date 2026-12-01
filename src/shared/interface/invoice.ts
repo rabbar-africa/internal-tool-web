@@ -91,6 +91,17 @@ export interface IInvoiceDeleteImpact {
   }>;
   /** Older invoices brought forward onto this one; released when it goes. */
   carries: Array<{ id: string; invoiceNumber: string }>;
+  /**
+   * Parts issued from stock for it: unlinked when it goes, and the parts stay
+   * used. On a job card they stay on it; with none (`becomesShopUse`) they
+   * become shop use. Never blocks. Missing from an older API.
+   */
+  stockIssues?: Array<{
+    id: string;
+    quantity: number;
+    amount: number;
+    becomesShopUse: boolean;
+  }>;
 }
 
 export interface LineItem {

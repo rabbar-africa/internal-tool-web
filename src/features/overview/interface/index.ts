@@ -39,7 +39,12 @@ export interface DashboardSummary {
   /** Expenses recorded in the period. */
   expenses: number | null;
   expenseCount: number | null;
-  /** Revenue collected minus expenses for the period. */
+  /**
+   * Parts used from stock in the period, at cost less returns, plus shop use
+   * and count differences. Not in `expenses`; older APIs leave it out.
+   */
+  stockUsed?: number | null;
+  /** Revenue collected minus expenses and stock used for the period. */
   netProfit: number | null;
   /** Job cards not yet closed/delivered. */
   openJobCards: number | null;

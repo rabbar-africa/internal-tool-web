@@ -23,7 +23,7 @@ const ENTITY_OPTIONS = Object.entries(ENTITY_LABELS).map(([value, label]) => ({
 }));
 
 const DELETIONS =
-  "invoice.deleted,payment.deleted,expense.deleted,credit_note.deleted,credit_note.voided,invoice.voided,transfer.deleted,bank_account.deleted,tax.deleted,credit_note.refund_deleted";
+  "invoice.deleted,payment.deleted,expense.deleted,credit_note.deleted,credit_note.voided,invoice.voided,transfer.deleted,bank_account.deleted,tax.deleted,credit_note.refund_deleted,stock_purchase.deleted";
 
 /** Settings → Activity Log: who did what, across the business. */
 export function ActivityLog() {

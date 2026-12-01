@@ -48,6 +48,9 @@ import { LinkInspectionModal } from "./LinkInspectionModal";
 import { AttachFileModal } from "./AttachFileModal";
 import { RecordExpenseModal } from "./RecordExpenseModal";
 import { QuotationsTable } from "@/features/quotations/components/QuotationsTable";
+import { IssuesTable } from "@/features/inventory/components/IssuesTable";
+import { IssueStockModal } from "@/features/inventory/components/IssueStockModal";
+import { useStockAccess } from "@/features/inventory/components/StockBits";
 
 const scrollAreaProps = { maxW: { base: "xl", lg: "7xl" } };
 
@@ -277,6 +280,7 @@ type TabValue =
   | "payments"
   | "inspections"
   | "expenses"
+  | "parts"
   | "files";
 
 const PAYMENT_CSV_HEADERS = {
@@ -315,15 +319,23 @@ export function JobCardTabs({ jobCard }: { jobCard: JobCardDetail }) {
   // `?tab=` brings someone back to the tab they left, e.g. after recording costs.
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabValue>(
-    searchParams.get("tab") === "expenses" ? "expenses" : "invoices",
+    searchParams.get("tab") === "expenses"
+      ? "expenses"
+      : searchParams.get("tab") === "parts"
+        ? "parts"
+        : "invoices",
   );
   const [recordExpenseOpen, setRecordExpenseOpen] = useState(false);
+  const [takePartsOpen, setTakePartsOpen] = useState(false);
 
   const { canDelete, has, can } = usePermissions();
   const canReadQuotes = has("read:quotations");
   // A job's expenses add up to its profit, so they follow the `finance` view
   // rule; the API sends null in their place otherwise.
   const showExpenses = can("finance") && jobCard.expenses !== null;
+  // Parts from stock: whoever reads stock (the storekeeper too).
+  const showParts = has("read:inventory");
+  const stockAccess = useStockAccess();
   const expenses = useMemo(() => jobCard.expenses ?? [], [jobCard.expenses]);
   // A link to ?tab=expenses from someone who can't see them lands on invoices.
   const currentTab =
@@ -551,6 +563,14 @@ export function JobCardTabs({ jobCard }: { jobCard: JobCardDetail }) {
                 Expenses ({expenses.length})
               </Tabs.Trigger>
             )}
+            {showParts && (
+              <Tabs.Trigger value="parts" fontSize="13px">
+                Parts
+                {jobCard.partsFromStock
+                  ? ` (${jobCard.partsFromStock.length})`
+                  : ""}
+              </Tabs.Trigger>
+            )}
             <Tabs.Trigger value="files" fontSize="13px">
               Files ({jobCard.files.length})
             </Tabs.Trigger>
@@ -679,6 +699,36 @@ export function JobCardTabs({ jobCard }: { jobCard: JobCardDetail }) {
                 getRowId={(row) => row.id}
                 showSelectionSummary={false}
                 tableScrollAreaProps={scrollAreaProps}
+              />
+            </Tabs.Content>
+          )}
+
+          {showParts && (
+            <Tabs.Content value="parts" px="4" pb="4" pt="3">
+              <Flex
+                justify="space-between"
+                align="center"
+                gap="2"
+                mb="3"
+                wrap="wrap"
+              >
+                <Text fontSize="12px" color="gray.300">
+                  Parts taken off the shelf for this job, at what they cost you
+                </Text>
+                {stockAccess.canCreate && (
+                  <Button size="sm" onClick={() => setTakePartsOpen(true)}>
+                    <PlusIcon />
+                    Take Parts
+                  </Button>
+                )}
+              </Flex>
+              {currentTab === "parts" && (
+                <IssuesTable filter={{ jobCardId: jobCard.id }} pageSize={10} />
+              )}
+              <IssueStockModal
+                open={takePartsOpen}
+                jobCardId={jobCard.id}
+                onClose={() => setTakePartsOpen(false)}
               />
             </Tabs.Content>
           )}

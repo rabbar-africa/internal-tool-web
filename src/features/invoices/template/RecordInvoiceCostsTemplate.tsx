@@ -42,6 +42,20 @@ import {
   useExpenseVat,
   type VatValue,
 } from "@/features/expenses/components/ExpenseVatField";
+import {
+  StockItemSelect,
+  type ChosenItem,
+} from "@/features/inventory/components/StockItemSelect";
+import { useStockAccess } from "@/features/inventory/components/StockBits";
+
+/** Parts off the shelf for one of the invoice's items, costed by the API. */
+interface StockRow {
+  key: number;
+  lineId: string;
+  itemId: string;
+  item: ChosenItem | null;
+  quantity: string;
+}
 
 interface OtherCostRow {
   key: number;
@@ -132,6 +146,8 @@ export function RecordInvoiceCostsTemplate() {
   const [spentNow, setSpentNow] = useState<Record<string, string>>({});
   const nextKey = useRef(1);
   const [other, setOther] = useState<OtherCostRow[]>([]);
+  const [fromStock, setFromStock] = useState<StockRow[]>([]);
+  const stockAccess = useStockAccess();
   const [formError, setFormError] = useState<string | null>(null);
 
   // Items ticked, and the groups made from them on this screen.
@@ -319,8 +335,17 @@ export function RecordInvoiceCostsTemplate() {
       setFormError("Give every other cost a name.");
       return;
     }
-    if (!lines.length && !shared.length && !others.length) {
-      setFormError("Enter an amount for at least one item or other cost.");
+    const parts = fromStock
+      .filter((row) => row.lineId && toNum(row.quantity) > 0)
+      .map((row) => ({
+        invoiceLineItemId: row.lineId,
+        quantity: toNum(row.quantity),
+        ...(row.itemId ? { itemId: row.itemId } : {}),
+      }));
+    if (!lines.length && !shared.length && !others.length && !parts.length) {
+      setFormError(
+        "Enter an amount for at least one item or other cost, or a part from stock.",
+      );
       return;
     }
     setFormError(null);
@@ -338,6 +363,7 @@ export function RecordInvoiceCostsTemplate() {
         ...(lines.length ? { lines } : {}),
         ...(shared.length ? { shared } : {}),
         ...(others.length ? { other: others } : {}),
+        ...(parts.length ? { fromStock: parts } : {}),
       },
     });
     // A failed save throws before this, so what they typed stays on screen.
@@ -628,6 +654,111 @@ export function RecordInvoiceCostsTemplate() {
           </Box>
         </Stack>
       </Section>
+
+      {stockAccess.canCreate && (
+        <Section
+          title="Parts from stock"
+          subtitle="Taken off your own shelf, not bought for this job. The cost is what the part cost you on average, worked out when saved."
+        >
+          <Stack gap="3">
+            {fromStock.map((row) => (
+              <Grid
+                key={row.key}
+                templateColumns={{
+                  base: "1fr auto",
+                  md: "minmax(0, 1.2fr) minmax(0, 1.4fr) 8rem auto",
+                }}
+                gap="3"
+                alignItems="end"
+              >
+                <Box gridColumn={{ base: "1 / -1", md: "auto" }}>
+                  <CustomSelect
+                    label="For item"
+                    placeholder="Choose the invoice item..."
+                    options={(invoice?.lineItems ?? []).map((line) => ({
+                      value: line.id,
+                      label: line.name,
+                    }))}
+                    value={row.lineId ? [row.lineId] : undefined}
+                    onChange={(opt: { value: string[] }) =>
+                      setFromStock((prev) =>
+                        prev.map((r) =>
+                          r.key === row.key
+                            ? { ...r, lineId: opt?.value?.[0] ?? "" }
+                            : r,
+                        ),
+                      )
+                    }
+                  />
+                </Box>
+                <Box gridColumn={{ base: "1 / -1", md: "auto" }}>
+                  <StockItemSelect
+                    label="Part from the shelf"
+                    value={row.itemId}
+                    selected={row.item}
+                    onChange={(itemId, item) =>
+                      setFromStock((prev) =>
+                        prev.map((r) =>
+                          r.key === row.key
+                            ? { ...r, itemId, item: item ?? null }
+                            : r,
+                        ),
+                      )
+                    }
+                  />
+                </Box>
+                <CustomNumberInput
+                  label="How many"
+                  precision={3}
+                  min={0}
+                  allowNegative={false}
+                  value={row.quantity}
+                  onValueChange={(raw) =>
+                    setFromStock((prev) =>
+                      prev.map((r) =>
+                        r.key === row.key ? { ...r, quantity: raw } : r,
+                      ),
+                    )
+                  }
+                />
+                <IconButton
+                  aria-label="Remove part"
+                  variant="ghost"
+                  size="sm"
+                  mb="1"
+                  onClick={() =>
+                    setFromStock((prev) =>
+                      prev.filter((r) => r.key !== row.key),
+                    )
+                  }
+                >
+                  <TrashIcon color="gray.300" />
+                </IconButton>
+              </Grid>
+            ))}
+            <Box>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  setFromStock((prev) => [
+                    ...prev,
+                    {
+                      key: nextKey.current++,
+                      lineId: "",
+                      itemId: "",
+                      item: null,
+                      quantity: "1",
+                    },
+                  ])
+                }
+              >
+                + Add a part from stock
+              </Button>
+            </Box>
+          </Stack>
+        </Section>
+      )}
 
       <Flex
         justify="space-between"

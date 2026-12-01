@@ -83,6 +83,20 @@ const items = {
   create: defineRoute("/items/create" as const),
 } as const;
 
+/** Stock on the shelf (Premium). */
+const stock = {
+  base: defineRoute("/stock" as const),
+  item: defineRoute("/stock/items/:id" as const),
+  purchases: defineRoute("/stock/purchases" as const),
+  purchaseCreate: defineRoute("/stock/purchases/create" as const),
+  purchaseDetail: defineRoute("/stock/purchases/:id" as const),
+  purchaseEdit: defineRoute("/stock/purchases/:id/edit" as const),
+  issues: defineRoute("/stock/issues" as const),
+  counts: defineRoute("/stock/counts" as const),
+  countCreate: defineRoute("/stock/counts/create" as const),
+  countDetail: defineRoute("/stock/counts/:id" as const),
+} as const;
+
 const paperwork = {
   base: defineRoute("/paperwork" as const),
 } as const;
@@ -227,6 +241,7 @@ export const RouteConstants = {
   payments,
   customers,
   items,
+  stock,
   paperwork,
   expenses,
   banking,
