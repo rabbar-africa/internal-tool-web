@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
-import { Link, Text } from "@chakra-ui/react";
+import { Link, Stack, Text } from "@chakra-ui/react";
 import { type ColumnDef } from "@tanstack/react-table";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { TruncatedText } from "@/components/common/TruncatedText";
 import { CustomTable, type TableAction } from "@/components/table";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { RouteConstants } from "@/shared/constants/routes";
@@ -30,9 +31,14 @@ function PlaceLink({ issue }: { issue: StockIssue }) {
         : null;
   if (!to) {
     return (
-      <Text textStyle="small-regular" color="gray.500">
+      <TruncatedText
+        lines={1}
+        textStyle="small-regular"
+        color="gray.500"
+        maxW="16rem"
+      >
         {label}
-      </Text>
+      </TruncatedText>
     );
   }
   return (
@@ -42,7 +48,11 @@ function PlaceLink({ issue }: { issue: StockIssue }) {
       color="primary.300"
       onClick={(e) => e.stopPropagation()}
     >
-      <RouterLink to={to}>{label}</RouterLink>
+      <RouterLink to={to}>
+        <TruncatedText lines={1} maxW="16rem">
+          {label}
+        </TruncatedText>
+      </RouterLink>
     </Link>
   );
 }
@@ -100,10 +110,21 @@ export function IssuesTable({
               id: "item",
               header: "Item",
               cell: ({ row }: { row: { original: StockIssue } }) => (
-                <TwoLines
-                  top={row.original.item.name}
-                  bottom={row.original.item.partNumber ?? undefined}
-                />
+                <Stack gap="0" maxW="16rem">
+                  <TruncatedText
+                    lines={1}
+                    textStyle="small-regular"
+                    color="gray.500"
+                    fontWeight="500"
+                  >
+                    {row.original.item.name}
+                  </TruncatedText>
+                  {row.original.item.partNumber && (
+                    <TruncatedText lines={1} fontSize="12px" color="gray.300">
+                      {row.original.item.partNumber}
+                    </TruncatedText>
+                  )}
+                </Stack>
               ),
             } satisfies ColumnDef<StockIssue>,
           ]
@@ -148,9 +169,14 @@ export function IssuesTable({
         id: "technician",
         header: "Taken By",
         cell: ({ row }) => (
-          <Text textStyle="small-regular" color="gray.400">
+          <TruncatedText
+            lines={1}
+            textStyle="small-regular"
+            color="gray.400"
+            maxW="12rem"
+          >
             {technicianName(row.original.technician) || "—"}
-          </Text>
+          </TruncatedText>
         ),
       },
     ],

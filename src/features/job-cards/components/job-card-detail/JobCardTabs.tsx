@@ -1,5 +1,12 @@
 import { useCallback, useMemo, useState } from "react";
-import { Box, Button, Flex, Tabs, Text } from "@chakra-ui/react";
+import {
+  Box,
+  Button,
+  Flex,
+  Tabs,
+  Text,
+  type TextProps,
+} from "@chakra-ui/react";
 import { type ColumnDef, type RowSelectionState } from "@tanstack/react-table";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import moment from "moment";
@@ -15,6 +22,7 @@ import { TrashIcon } from "@/assets/custom/TrashIcon";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useDeleteExpensesBulkMutation } from "@/features/expenses/api/query";
 import Status from "@/components/common/Status";
+import { TruncatedText } from "@/components/common/TruncatedText";
 import { PlusIcon } from "@/assets/custom";
 import { RouteConstants } from "@/shared/constants/routes";
 import { formatCurrency } from "@/utils/calculations";
@@ -53,6 +61,24 @@ import { IssueStockModal } from "@/features/inventory/components/IssueStockModal
 import { useStockAccess } from "@/features/inventory/components/StockBits";
 
 const scrollAreaProps = { maxW: { base: "xl", lg: "7xl" } };
+
+/**
+ * Free text in a cell: one line of at most `maxW`, the rest in a tooltip.
+ * Table cells don't wrap, so a long name would otherwise widen its column.
+ */
+function CellText({ children, ...props }: TextProps & { children: string }) {
+  return (
+    <TruncatedText
+      lines={1}
+      textStyle="small-regular"
+      color="gray.500"
+      maxW="14rem"
+      {...props}
+    >
+      {children}
+    </TruncatedText>
+  );
+}
 
 const invoiceColumns: ColumnDef<JobCardInvoice>[] = [
   {
@@ -174,9 +200,7 @@ const inspectionColumns: ColumnDef<JobCardInspection>[] = [
 function ExpenseCategoryName({ expense }: { expense: Expense }) {
   const { byId } = useExpenseCategories({ includeHidden: true });
   return (
-    <Text textStyle="small-regular" color="gray.500">
-      {expenseCategoryLabel(expense, byId)}
-    </Text>
+    <CellText maxW="12rem">{expenseCategoryLabel(expense, byId)}</CellText>
   );
 }
 
@@ -185,9 +209,7 @@ const expenseColumns: ColumnDef<Expense>[] = [
     accessorKey: "name",
     header: "Item",
     cell: ({ getValue }) => (
-      <Text textStyle="small-regular" color="gray.500">
-        {getValue() as string}
-      </Text>
+      <CellText maxW="18rem">{getValue() as string}</CellText>
     ),
   },
   {
@@ -227,22 +249,18 @@ const fileColumns: ColumnDef<JobCardFile>[] = [
     accessorKey: "fileName",
     header: "File",
     cell: ({ row }) => (
-      <Text textStyle="small-regular" color="primary.300" fontWeight="500">
-        {row.original.fileName || row.original.fileUrl.split("/").pop()}
-      </Text>
+      <CellText maxW="18rem" color="primary.300" fontWeight="500">
+        {row.original.fileName || row.original.fileUrl.split("/").pop() || "—"}
+      </CellText>
     ),
   },
   {
     accessorKey: "category",
     header: "Category",
     cell: ({ getValue }) => (
-      <Text
-        textStyle="small-regular"
-        color="gray.500"
-        textTransform="capitalize"
-      >
+      <CellText maxW="12rem" textTransform="capitalize">
         {((getValue() as string | null) || "—").toLowerCase()}
-      </Text>
+      </CellText>
     ),
   },
   {
@@ -258,9 +276,7 @@ const fileColumns: ColumnDef<JobCardFile>[] = [
     accessorKey: "notes",
     header: "Notes",
     cell: ({ getValue }) => (
-      <Text textStyle="small-regular" color="gray.500">
-        {(getValue() as string | null) || "—"}
-      </Text>
+      <CellText maxW="18rem">{(getValue() as string | null) || "—"}</CellText>
     ),
   },
   {
@@ -384,9 +400,9 @@ export function JobCardTabs({ jobCard }: { jobCard: JobCardDetail }) {
         id: "paidFrom",
         header: "Paid From",
         cell: ({ row }) => (
-          <Text textStyle="small-regular" color="gray.500">
+          <CellText>
             {accountName(row.original.paidThroughAccountId) || "—"}
-          </Text>
+          </CellText>
         ),
       },
     ],
@@ -400,9 +416,9 @@ export function JobCardTabs({ jobCard }: { jobCard: JobCardDetail }) {
         id: "paidInto",
         header: "Paid Into",
         cell: ({ row }) => (
-          <Text textStyle="small-regular" color="gray.500">
+          <CellText>
             {accountName(row.original.depositToAccountId) || "—"}
-          </Text>
+          </CellText>
         ),
       },
       paymentStatusColumn,
