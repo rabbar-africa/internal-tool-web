@@ -70,6 +70,9 @@ export function CustomSelect({
         multiple={multiple}
         onValueChange={handleChange}
         value={value || (multiple ? [] : undefined)}
+        // Keep the list on screen: in a modal near the top or bottom it used
+        // to open past the edge, hiding options (a caller's own wins).
+        positioning={{ fitViewport: true }}
         {...props}
         {...rootProps}
         collection={collection}
@@ -98,7 +101,13 @@ export function CustomSelect({
         </Select.Control>
         <Portal>
           <Select.Positioner>
-            <Select.Content bg={"white"} {...contentProps}>
+            <Select.Content
+              bg={"white"}
+              // Never taller than the room on screen; it scrolls instead.
+              maxH="min(20rem, var(--available-height, 20rem))"
+              overflowY="auto"
+              {...contentProps}
+            >
               {loading ? (
                 <Box px={".75rem"} py={"1rem"}>
                   <Center>
