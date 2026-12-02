@@ -47,6 +47,8 @@ import {
   type ChosenItem,
 } from "@/features/inventory/components/StockItemSelect";
 import { useStockAccess } from "@/features/inventory/components/StockBits";
+import { useStockIssuesQuery } from "@/features/inventory/api/query";
+import { PartsAlreadyTaken } from "../components/record-costs/PartsAlreadyTaken";
 
 /** Parts off the shelf for one of the invoice's items, costed by the API. */
 interface StockRow {
@@ -123,7 +125,7 @@ export function RecordInvoiceCostsTemplate() {
   const [searchParams] = useSearchParams();
   const jobCardId = searchParams.get("jobCardId") ?? "";
   const { formatMoney } = useFormatMoney();
-  const { canUpdate } = usePermissions();
+  const { canUpdate, has } = usePermissions();
 
   const { data: invoiceData } = useGetInvoiceByIdQuery(id);
   const invoice = invoiceData?.data;
@@ -148,6 +150,17 @@ export function RecordInvoiceCostsTemplate() {
   const [other, setOther] = useState<OtherCostRow[]>([]);
   const [fromStock, setFromStock] = useState<StockRow[]>([]);
   const stockAccess = useStockAccess();
+  // Parts already off the shelf for this invoice, shown above the new ones
+  // so they aren't taken twice, and returnable from here.
+  const canReadStock = stockAccess.onPlan && has("read:inventory");
+  const { data: issuesData } = useStockIssuesQuery(
+    { invoiceId: id, limit: 100 },
+    { enabled: canReadStock && Boolean(id) },
+  );
+  const partsTaken = useMemo(
+    () => (issuesData?.data ?? []).filter((issue) => issue.netQuantity > 0),
+    [issuesData?.data],
+  );
   const [formError, setFormError] = useState<string | null>(null);
 
   // Items ticked, and the groups made from them on this screen.
@@ -655,108 +668,114 @@ export function RecordInvoiceCostsTemplate() {
         </Stack>
       </Section>
 
-      {stockAccess.canCreate && (
+      {(stockAccess.canCreate || partsTaken.length > 0) && (
         <Section
           title="Parts from stock"
           subtitle="Taken off your own shelf, not bought for this job. The cost is what the part cost you on average, worked out when saved."
         >
-          <Stack gap="3">
-            {fromStock.map((row) => (
-              <Grid
-                key={row.key}
-                templateColumns={{
-                  base: "1fr auto",
-                  md: "minmax(0, 1.2fr) minmax(0, 1.4fr) 8rem auto",
-                }}
-                gap="3"
-                alignItems="end"
-              >
-                <Box gridColumn={{ base: "1 / -1", md: "auto" }}>
-                  <CustomSelect
-                    label="For item"
-                    placeholder="Choose the invoice item..."
-                    options={(invoice?.lineItems ?? []).map((line) => ({
-                      value: line.id,
-                      label: line.name,
-                    }))}
-                    value={row.lineId ? [row.lineId] : undefined}
-                    onChange={(opt: { value: string[] }) =>
+          <PartsAlreadyTaken
+            issues={partsTaken}
+            canReturn={stockAccess.canCreate}
+          />
+          {stockAccess.canCreate && (
+            <Stack gap="3">
+              {fromStock.map((row) => (
+                <Grid
+                  key={row.key}
+                  templateColumns={{
+                    base: "1fr auto",
+                    md: "minmax(0, 1.2fr) minmax(0, 1.4fr) 8rem auto",
+                  }}
+                  gap="3"
+                  alignItems="end"
+                >
+                  <Box gridColumn={{ base: "1 / -1", md: "auto" }}>
+                    <CustomSelect
+                      label="For item"
+                      placeholder="Choose the invoice item..."
+                      options={(invoice?.lineItems ?? []).map((line) => ({
+                        value: line.id,
+                        label: line.name,
+                      }))}
+                      value={row.lineId ? [row.lineId] : undefined}
+                      onChange={(opt: { value: string[] }) =>
+                        setFromStock((prev) =>
+                          prev.map((r) =>
+                            r.key === row.key
+                              ? { ...r, lineId: opt?.value?.[0] ?? "" }
+                              : r,
+                          ),
+                        )
+                      }
+                    />
+                  </Box>
+                  <Box gridColumn={{ base: "1 / -1", md: "auto" }}>
+                    <StockItemSelect
+                      label="Part from the shelf"
+                      value={row.itemId}
+                      selected={row.item}
+                      onChange={(itemId, item) =>
+                        setFromStock((prev) =>
+                          prev.map((r) =>
+                            r.key === row.key
+                              ? { ...r, itemId, item: item ?? null }
+                              : r,
+                          ),
+                        )
+                      }
+                    />
+                  </Box>
+                  <CustomNumberInput
+                    label="How many"
+                    precision={3}
+                    min={0}
+                    allowNegative={false}
+                    value={row.quantity}
+                    onValueChange={(raw) =>
                       setFromStock((prev) =>
                         prev.map((r) =>
-                          r.key === row.key
-                            ? { ...r, lineId: opt?.value?.[0] ?? "" }
-                            : r,
+                          r.key === row.key ? { ...r, quantity: raw } : r,
                         ),
                       )
                     }
                   />
-                </Box>
-                <Box gridColumn={{ base: "1 / -1", md: "auto" }}>
-                  <StockItemSelect
-                    label="Part from the shelf"
-                    value={row.itemId}
-                    selected={row.item}
-                    onChange={(itemId, item) =>
+                  <IconButton
+                    aria-label="Remove part"
+                    variant="ghost"
+                    size="sm"
+                    mb="1"
+                    onClick={() =>
                       setFromStock((prev) =>
-                        prev.map((r) =>
-                          r.key === row.key
-                            ? { ...r, itemId, item: item ?? null }
-                            : r,
-                        ),
+                        prev.filter((r) => r.key !== row.key),
                       )
                     }
-                  />
-                </Box>
-                <CustomNumberInput
-                  label="How many"
-                  precision={3}
-                  min={0}
-                  allowNegative={false}
-                  value={row.quantity}
-                  onValueChange={(raw) =>
-                    setFromStock((prev) =>
-                      prev.map((r) =>
-                        r.key === row.key ? { ...r, quantity: raw } : r,
-                      ),
-                    )
-                  }
-                />
-                <IconButton
-                  aria-label="Remove part"
-                  variant="ghost"
+                  >
+                    <TrashIcon color="gray.300" />
+                  </IconButton>
+                </Grid>
+              ))}
+              <Box>
+                <Button
                   size="sm"
-                  mb="1"
+                  variant="outline"
                   onClick={() =>
-                    setFromStock((prev) =>
-                      prev.filter((r) => r.key !== row.key),
-                    )
+                    setFromStock((prev) => [
+                      ...prev,
+                      {
+                        key: nextKey.current++,
+                        lineId: "",
+                        itemId: "",
+                        item: null,
+                        quantity: "1",
+                      },
+                    ])
                   }
                 >
-                  <TrashIcon color="gray.300" />
-                </IconButton>
-              </Grid>
-            ))}
-            <Box>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() =>
-                  setFromStock((prev) => [
-                    ...prev,
-                    {
-                      key: nextKey.current++,
-                      lineId: "",
-                      itemId: "",
-                      item: null,
-                      quantity: "1",
-                    },
-                  ])
-                }
-              >
-                + Add a part from stock
-              </Button>
-            </Box>
-          </Stack>
+                  + Add a part from stock
+                </Button>
+              </Box>
+            </Stack>
+          )}
         </Section>
       )}
 
