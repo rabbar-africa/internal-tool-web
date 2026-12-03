@@ -52,7 +52,9 @@ export type StatementEntryKind =
   | "TRANSFER_IN"
   | "TRANSFER_OUT"
   /** Credit paid back to a customer: money out ("Refund to Mr Bayo"). */
-  | "REFUND";
+  | "REFUND"
+  /** Stock bought for the shelf: money out, but not an expense. */
+  | "STOCK_PURCHASE";
 
 export interface StatementLine {
   kind: StatementEntryKind;

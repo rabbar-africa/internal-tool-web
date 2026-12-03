@@ -76,6 +76,15 @@ export const customQueryKey = {
     stats: "get-invoice-stats",
     deleteImpact: "get-invoice-delete-impact",
   },
+  stock: {
+    items: "get-stock-items",
+    ledger: "get-stock-ledger",
+    purchases: "get-stock-purchases",
+    purchase: "get-stock-purchase",
+    issues: "get-stock-issues",
+    adjustments: "get-stock-adjustments",
+    adjustment: "get-stock-adjustment",
+  },
   recurringExpenses: {
     getAll: "get-all-recurring-expenses",
     getById: "get-recurring-expense-by-id",

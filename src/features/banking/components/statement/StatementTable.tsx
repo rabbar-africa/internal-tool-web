@@ -37,6 +37,8 @@ function linkFor(row: StatementRow, accountId: string): string | null {
       return RouteConstants.payments.detail.generate({ id: row.sourceId });
     case "EXPENSE":
       return RouteConstants.expenses.edit.generate({ id: row.sourceId });
+    case "STOCK_PURCHASE":
+      return RouteConstants.stock.purchaseDetail.generate({ id: row.sourceId });
     case "TRANSFER_IN":
     case "TRANSFER_OUT": {
       // Transfers have no page of their own: open the list on that day.

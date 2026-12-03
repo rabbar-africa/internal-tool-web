@@ -86,6 +86,11 @@ const FEATURE_PITCH: Record<
     body: (plan) =>
       `Upgrade to ${plan} to set a cost up once and have it recorded on every date it's due.`,
   },
+  inventory: {
+    title: "Know what's on the shelf, and what each job really cost.",
+    body: (plan) =>
+      `Upgrade to ${plan} to keep parts in stock, cost them on each job at what you paid, and see when to reorder.`,
+  },
   defaultVat: {
     title: "Stop adding VAT by hand.",
     body: (plan) =>
@@ -306,6 +311,10 @@ const LOCKED_PAGE: Record<string, { name: string; body: string }> = {
   reminders: {
     name: "Service reminders are",
     body: "Schedule services, follow-ups and paperwork renewals, and bring customers back on time.",
+  },
+  inventory: {
+    name: "Stock is",
+    body: "Record the parts you buy, take them off the shelf for each job, and the job's profit counts what they cost you. Counts show what went missing.",
   },
   recurringExpenses: {
     name: "Recurring expenses are",

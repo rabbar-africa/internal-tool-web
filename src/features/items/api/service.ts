@@ -7,6 +7,8 @@ export interface ItemFilter {
   limit?: number;
   search?: string;
   status?: string;
+  /** "PRODUCT" or "SERVICE". */
+  productType?: string;
 }
 
 export const getItems = async (filter?: ItemFilter) => {

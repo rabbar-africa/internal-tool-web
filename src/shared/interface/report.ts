@@ -73,7 +73,9 @@ export type ReportRecordType =
   | "job_card"
   | "credit_note"
   | "vehicle"
-  | "item";
+  | "item"
+  /** A stock purchase, e.g. from a VAT report row. */
+  | "stock_purchase";
 
 export type ReportDrill =
   | { report: string; filters?: Record<string, string> }

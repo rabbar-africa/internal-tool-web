@@ -27,7 +27,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           <BusinessDeletionBanner />
           <BillingBanner />
           <Box flex="1" overflow="auto" overscrollBehavior="contain">
-            <UserDashboardContainer pt={"1.75rem"}>
+            <UserDashboardContainer pb={"2rem"} pt={"1.75rem"}>
               <Suspense fallback={<SectionLoader />}>{children}</Suspense>
             </UserDashboardContainer>
           </Box>

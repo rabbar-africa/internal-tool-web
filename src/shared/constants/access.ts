@@ -74,6 +74,11 @@ export const PAGE_ACCESS = {
   items: ["read:items"],
   itemCreate: ["create:items"],
 
+  // Stock (Premium): the storekeeper, and read for the workshop roles.
+  stock: ["read:inventory"],
+  stockCreate: ["create:inventory"],
+  stockEdit: ["update:inventory"],
+
   jobCards: ["read:job_cards"],
   jobCardCreate: ["create:job_cards"],
   jobCardEdit: ["update:job_cards"],

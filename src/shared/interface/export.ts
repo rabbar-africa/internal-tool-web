@@ -69,6 +69,13 @@ export interface ExportModule {
   filters: ExportFilter[];
   /** The first is the default. */
   variants: ExportVariant[];
+  /**
+   * Listed but not on this plan (e.g. stock below Premium): show it with an
+   * upgrade prompt instead of exporting.
+   */
+  locked?: boolean;
+  /** The plan that unlocks it. */
+  upgradeTo?: string | null;
 }
 
 export interface ExportCatalog {

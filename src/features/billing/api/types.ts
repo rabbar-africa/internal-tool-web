@@ -32,6 +32,7 @@ export type PlanFeature =
   | "defaultVat"
   | "recurringExpenses"
   | "dailyRecurringExpenses"
+  | "inventory"
   | (string & {});
 
 /** Counted entitlements. */

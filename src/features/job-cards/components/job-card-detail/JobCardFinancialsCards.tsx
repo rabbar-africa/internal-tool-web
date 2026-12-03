@@ -18,6 +18,7 @@ export function JobCardFinancialsCards({
   const isProfitable = financials.profit >= 0;
   const credited = financials.credited ?? 0;
   const refunded = financials.refunded ?? 0;
+  const parts = financials.partsTotal ?? 0;
 
   return (
     <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap="4">
@@ -49,10 +50,17 @@ export function JobCardFinancialsCards({
         iconBg="orange.50"
       />
       <StatCard
-        label="Expenses"
-        value={formatCurrency(financials.expensesTotal)}
+        label={parts > 0 ? "Costs" : "Expenses"}
+        value={formatCurrency(
+          financials.costsTotal ?? financials.expensesTotal,
+        )}
         icon={<ClipboardTextIcon color="red.500" />}
         iconBg="red.50"
+        trendValue={
+          parts > 0
+            ? `${formatCurrency(financials.expensesTotal)} expenses + ${formatCurrency(parts)} parts from stock`
+            : undefined
+        }
       />
       <StatCard
         label="Profit"

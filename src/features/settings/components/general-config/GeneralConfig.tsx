@@ -213,15 +213,19 @@ export function GeneralConfig() {
               >
                 Apply discount before tax
               </CustomSwitch>
-              {/* <CustomSwitch
-                reversed
-                checked={values.allowNegativeStock}
-                onCheckedChange={(e: { checked: boolean }) =>
-                  formik.setFieldValue("allowNegativeStock", e.checked)
-                }
-              >
-                Allow negative stock
-              </CustomSwitch> */}
+              {/* Stock (Premium): parts can go out before their purchase is recorded. */}
+              {hasFeature("inventory") && (
+                <CustomSwitch
+                  reversed
+                  checked={values.allowNegativeStock}
+                  onCheckedChange={(e: { checked: boolean }) =>
+                    formik.setFieldValue("allowNegativeStock", e.checked)
+                  }
+                >
+                  Allow negative stock (use parts before their purchase is
+                  recorded)
+                </CustomSwitch>
+              )}
               <CustomSwitch
                 reversed
                 checked={values.requireSignatureOnInspection}

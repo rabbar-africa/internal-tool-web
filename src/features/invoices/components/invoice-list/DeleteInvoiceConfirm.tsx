@@ -256,6 +256,8 @@ function DeleteInvoiceContent({
   };
 
   const expenses = impact?.expenses ?? [];
+  const stockIssues = impact?.stockIssues ?? [];
+  const toShopUse = stockIssues.filter((i) => i.becomesShopUse).length;
   const jobCard = impact?.invoice.jobCard;
   const hasList = linked.length > 0;
   // The API's answer; an older API doesn't give one, so: nothing linked.
@@ -333,6 +335,18 @@ function DeleteInvoiceContent({
                   {jobCard
                     ? ` They still count as a cost on job ${jobCard.jobNumber}.`
                     : ""}
+                </Text>
+              )}
+              {stockIssues.length > 0 && (
+                <Text fontSize="12px" color="gray.400">
+                  Parts taken from stock for it (
+                  {money(sum(stockIssues.map((i) => i.amount)))}) stay used, no
+                  longer linked to this invoice.
+                  {jobCard
+                    ? ` They still count as a cost on job ${jobCard.jobNumber}.`
+                    : toShopUse > 0
+                      ? " With no job card to go to, they're filed as shop use."
+                      : ""}
                 </Text>
               )}
               {jobCard && (

@@ -1,5 +1,12 @@
 import { useCallback, useMemo, useState } from "react";
-import { Box, Button, Flex, Tabs, Text } from "@chakra-ui/react";
+import {
+  Box,
+  Button,
+  Flex,
+  Tabs,
+  Text,
+  type TextProps,
+} from "@chakra-ui/react";
 import { type ColumnDef, type RowSelectionState } from "@tanstack/react-table";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import moment from "moment";
@@ -15,6 +22,7 @@ import { TrashIcon } from "@/assets/custom/TrashIcon";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useDeleteExpensesBulkMutation } from "@/features/expenses/api/query";
 import Status from "@/components/common/Status";
+import { TruncatedText } from "@/components/common/TruncatedText";
 import { PlusIcon } from "@/assets/custom";
 import { RouteConstants } from "@/shared/constants/routes";
 import { formatCurrency } from "@/utils/calculations";
@@ -48,8 +56,29 @@ import { LinkInspectionModal } from "./LinkInspectionModal";
 import { AttachFileModal } from "./AttachFileModal";
 import { RecordExpenseModal } from "./RecordExpenseModal";
 import { QuotationsTable } from "@/features/quotations/components/QuotationsTable";
+import { IssuesTable } from "@/features/inventory/components/IssuesTable";
+import { IssueStockModal } from "@/features/inventory/components/IssueStockModal";
+import { useStockAccess } from "@/features/inventory/components/StockBits";
 
 const scrollAreaProps = { maxW: { base: "xl", lg: "7xl" } };
+
+/**
+ * Free text in a cell: one line of at most `maxW`, the rest in a tooltip.
+ * Table cells don't wrap, so a long name would otherwise widen its column.
+ */
+function CellText({ children, ...props }: TextProps & { children: string }) {
+  return (
+    <TruncatedText
+      lines={1}
+      textStyle="small-regular"
+      color="gray.500"
+      maxW="14rem"
+      {...props}
+    >
+      {children}
+    </TruncatedText>
+  );
+}
 
 const invoiceColumns: ColumnDef<JobCardInvoice>[] = [
   {
@@ -171,9 +200,7 @@ const inspectionColumns: ColumnDef<JobCardInspection>[] = [
 function ExpenseCategoryName({ expense }: { expense: Expense }) {
   const { byId } = useExpenseCategories({ includeHidden: true });
   return (
-    <Text textStyle="small-regular" color="gray.500">
-      {expenseCategoryLabel(expense, byId)}
-    </Text>
+    <CellText maxW="12rem">{expenseCategoryLabel(expense, byId)}</CellText>
   );
 }
 
@@ -182,9 +209,7 @@ const expenseColumns: ColumnDef<Expense>[] = [
     accessorKey: "name",
     header: "Item",
     cell: ({ getValue }) => (
-      <Text textStyle="small-regular" color="gray.500">
-        {getValue() as string}
-      </Text>
+      <CellText maxW="18rem">{getValue() as string}</CellText>
     ),
   },
   {
@@ -224,22 +249,18 @@ const fileColumns: ColumnDef<JobCardFile>[] = [
     accessorKey: "fileName",
     header: "File",
     cell: ({ row }) => (
-      <Text textStyle="small-regular" color="primary.300" fontWeight="500">
-        {row.original.fileName || row.original.fileUrl.split("/").pop()}
-      </Text>
+      <CellText maxW="18rem" color="primary.300" fontWeight="500">
+        {row.original.fileName || row.original.fileUrl.split("/").pop() || "—"}
+      </CellText>
     ),
   },
   {
     accessorKey: "category",
     header: "Category",
     cell: ({ getValue }) => (
-      <Text
-        textStyle="small-regular"
-        color="gray.500"
-        textTransform="capitalize"
-      >
+      <CellText maxW="12rem" textTransform="capitalize">
         {((getValue() as string | null) || "—").toLowerCase()}
-      </Text>
+      </CellText>
     ),
   },
   {
@@ -255,9 +276,7 @@ const fileColumns: ColumnDef<JobCardFile>[] = [
     accessorKey: "notes",
     header: "Notes",
     cell: ({ getValue }) => (
-      <Text textStyle="small-regular" color="gray.500">
-        {(getValue() as string | null) || "—"}
-      </Text>
+      <CellText maxW="18rem">{(getValue() as string | null) || "—"}</CellText>
     ),
   },
   {
@@ -277,6 +296,7 @@ type TabValue =
   | "payments"
   | "inspections"
   | "expenses"
+  | "parts"
   | "files";
 
 const PAYMENT_CSV_HEADERS = {
@@ -315,15 +335,23 @@ export function JobCardTabs({ jobCard }: { jobCard: JobCardDetail }) {
   // `?tab=` brings someone back to the tab they left, e.g. after recording costs.
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabValue>(
-    searchParams.get("tab") === "expenses" ? "expenses" : "invoices",
+    searchParams.get("tab") === "expenses"
+      ? "expenses"
+      : searchParams.get("tab") === "parts"
+        ? "parts"
+        : "invoices",
   );
   const [recordExpenseOpen, setRecordExpenseOpen] = useState(false);
+  const [takePartsOpen, setTakePartsOpen] = useState(false);
 
   const { canDelete, has, can } = usePermissions();
   const canReadQuotes = has("read:quotations");
   // A job's expenses add up to its profit, so they follow the `finance` view
   // rule; the API sends null in their place otherwise.
   const showExpenses = can("finance") && jobCard.expenses !== null;
+  // Parts from stock: whoever reads stock (the storekeeper too).
+  const showParts = has("read:inventory");
+  const stockAccess = useStockAccess();
   const expenses = useMemo(() => jobCard.expenses ?? [], [jobCard.expenses]);
   // A link to ?tab=expenses from someone who can't see them lands on invoices.
   const currentTab =
@@ -372,9 +400,9 @@ export function JobCardTabs({ jobCard }: { jobCard: JobCardDetail }) {
         id: "paidFrom",
         header: "Paid From",
         cell: ({ row }) => (
-          <Text textStyle="small-regular" color="gray.500">
+          <CellText>
             {accountName(row.original.paidThroughAccountId) || "—"}
-          </Text>
+          </CellText>
         ),
       },
     ],
@@ -388,9 +416,9 @@ export function JobCardTabs({ jobCard }: { jobCard: JobCardDetail }) {
         id: "paidInto",
         header: "Paid Into",
         cell: ({ row }) => (
-          <Text textStyle="small-regular" color="gray.500">
+          <CellText>
             {accountName(row.original.depositToAccountId) || "—"}
-          </Text>
+          </CellText>
         ),
       },
       paymentStatusColumn,
@@ -551,6 +579,14 @@ export function JobCardTabs({ jobCard }: { jobCard: JobCardDetail }) {
                 Expenses ({expenses.length})
               </Tabs.Trigger>
             )}
+            {showParts && (
+              <Tabs.Trigger value="parts" fontSize="13px">
+                Parts
+                {jobCard.partsFromStock
+                  ? ` (${jobCard.partsFromStock.length})`
+                  : ""}
+              </Tabs.Trigger>
+            )}
             <Tabs.Trigger value="files" fontSize="13px">
               Files ({jobCard.files.length})
             </Tabs.Trigger>
@@ -679,6 +715,36 @@ export function JobCardTabs({ jobCard }: { jobCard: JobCardDetail }) {
                 getRowId={(row) => row.id}
                 showSelectionSummary={false}
                 tableScrollAreaProps={scrollAreaProps}
+              />
+            </Tabs.Content>
+          )}
+
+          {showParts && (
+            <Tabs.Content value="parts" px="4" pb="4" pt="3">
+              <Flex
+                justify="space-between"
+                align="center"
+                gap="2"
+                mb="3"
+                wrap="wrap"
+              >
+                <Text fontSize="12px" color="gray.300">
+                  Parts taken off the shelf for this job, at what they cost you
+                </Text>
+                {stockAccess.canCreate && (
+                  <Button size="sm" onClick={() => setTakePartsOpen(true)}>
+                    <PlusIcon />
+                    Take Parts
+                  </Button>
+                )}
+              </Flex>
+              {currentTab === "parts" && (
+                <IssuesTable filter={{ jobCardId: jobCard.id }} pageSize={10} />
+              )}
+              <IssueStockModal
+                open={takePartsOpen}
+                jobCardId={jobCard.id}
+                onClose={() => setTakePartsOpen(false)}
               />
             </Tabs.Content>
           )}

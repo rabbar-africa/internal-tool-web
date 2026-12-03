@@ -75,6 +75,8 @@ export function recordHref(type: ReportRecordType, id: string): string | null {
       return RouteConstants.customers.detail.generate({ id });
     case "job_card":
       return RouteConstants.jobCards.detail.generate({ id });
+    case "stock_purchase":
+      return RouteConstants.stock.purchaseDetail.generate({ id });
     // Vehicles and items have no page of their own yet.
     default:
       return null;

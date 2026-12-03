@@ -113,7 +113,7 @@ export const useRecordInvoiceCostsMutation = () =>
     }) => recordInvoiceCosts(invoiceId, payload),
     meta: {
       successMessage: "Costs recorded",
-      invalidatesQueryKeys: invalidates.expenseCreated,
+      invalidatesQueryKeys: invalidates.invoiceCostsRecorded,
     },
   });
 

@@ -3,6 +3,7 @@ import { Link, Text } from "@chakra-ui/react";
 import { type ColumnDef } from "@tanstack/react-table";
 import { Link as RouterLink } from "react-router-dom";
 import moment from "moment";
+import { TruncatedText } from "@/components/common/TruncatedText";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { RouteConstants } from "@/shared/constants/routes";
 import type { IQuotation } from "@/shared/interface/quotation";
@@ -48,18 +49,29 @@ export function useQuotationListColumns(): ColumnDef<IQuotation>[] {
         id: "customer",
         header: "Customer",
         cell: ({ row }) => (
-          <Text fontSize="13px" color="gray.500" fontWeight="500">
+          <TruncatedText
+            lines={1}
+            fontSize="13px"
+            color="gray.500"
+            fontWeight="500"
+            maxW="14rem"
+          >
             {quotationCustomer(row.original)}
-          </Text>
+          </TruncatedText>
         ),
       },
       {
         accessorKey: "referenceNumber",
         header: "Reference",
         cell: ({ getValue }) => (
-          <Text fontSize="12px" color="gray.300">
+          <TruncatedText
+            lines={1}
+            fontSize="12px"
+            color="gray.300"
+            maxW="12rem"
+          >
             {(getValue() as string) || "—"}
-          </Text>
+          </TruncatedText>
         ),
       },
       {

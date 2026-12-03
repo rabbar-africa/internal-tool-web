@@ -1,3 +1,4 @@
+import type { PartFromStock } from "@/shared/interface/inventory";
 import type { IBaseFilter } from "./filter";
 import type { Expense } from "./expense";
 import type { Technician } from "./technician";
@@ -84,6 +85,11 @@ export interface JobCardFinancials {
   refunded?: number;
   outstanding: number;
   expensesTotal: number;
+  /** Parts used from stock, at cost less returns. Older APIs leave it out. */
+  partsTotal?: number;
+  /** Expenses + parts. */
+  costsTotal?: number;
+  /** Collected − expenses − parts. */
   profit: number;
 }
 
@@ -165,6 +171,8 @@ export interface JobCardDetail extends JobCard {
   payments: JobCardPayment[];
   /** Null when the caller can't read expenses: they'd reveal the profit. */
   expenses: Expense[] | null;
+  /** Parts issued from stock, at cost. Null like `expenses`. */
+  partsFromStock?: PartFromStock[] | null;
   financials: JobCardFinancials | null;
 }
 
