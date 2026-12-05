@@ -9,4 +9,9 @@ export const env = {
   WHATSAPP_BOT_NUMBER: import.meta.env.VITE_WHATSAPP_BOT_NUMBER as
     | string
     | undefined,
+  /**
+   * Meta Pixel ID, the same one as rabbar.africa. Loaded only after the
+   * visitor accepts cookies. Unset: no Pixel.
+   */
+  META_PIXEL_ID: import.meta.env.VITE_META_PIXEL_ID as string | undefined,
 };

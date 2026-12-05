@@ -1,4 +1,5 @@
 import { leaveToSignIn, signOut } from "@/utils/session";
+import { trackRegistration } from "@/lib/meta-pixel";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { authService } from "./service";
 import type {
@@ -29,7 +30,15 @@ export function useLoginMutation() {
 export function useRegisterMutation() {
   return useMutation({
     mutationFn: (payload: RegisterPayload) => authService.register(payload),
-    onSuccess: (data) => {
+    onSuccess: (data, payload) => {
+      // Meta CompleteRegistration, event ID reg_<userId> (the backend can send
+      // the same ID through the Conversions API). Queued until cookies are
+      // accepted, and never sent if they are declined.
+      trackRegistration({
+        id: data.user.id,
+        email: data.user.email ?? payload.ownerEmail,
+        phone: payload.ownerPhone ?? payload.phone,
+      });
       // Persist tokens so the optional bank/address steps can call the
       // authenticated /organizations/me/* endpoints.
       setAccessToken(data.accessToken);

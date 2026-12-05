@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@/lib/react-query";
+import { track } from "@/lib/meta-pixel";
 import type { AxiosError } from "axios";
 import { toaster } from "@/components/ui";
 import { customQueryKey } from "@/shared/constants/query-keys";
@@ -105,6 +106,12 @@ export const useCheckoutMutation = () => {
   const handleResult = useHandleCheckoutResult();
   return useMutation({
     mutationFn: (payload: CheckoutPayload) => billingService.checkout(payload),
+    onMutate: (payload) =>
+      track("InitiateCheckout", {
+        content_name: payload.planTier,
+        billing_interval: payload.billingInterval ?? "MONTHLY",
+        currency: "NGN",
+      }),
     onSuccess: handleResult,
   });
 };

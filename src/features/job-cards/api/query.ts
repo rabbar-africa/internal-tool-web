@@ -1,4 +1,5 @@
 import { useQuery, useMutation, type QueryConfigType } from "@/lib/react-query";
+import { trackFirstOf } from "@/lib/meta-pixel";
 import {
   assignJobCardTechnician,
   attachJobCardFile,
@@ -56,6 +57,11 @@ export const useGetJobCardFinancialsQuery = (id: string) =>
 export const useCreateJobCardMutation = () =>
   useMutation({
     mutationFn: (payload: CreateJobCardPayload) => createJobCard(payload),
+    onSuccess: () =>
+      trackFirstOf("jobcard", async () => {
+        const res = await getJobCards({ page: 1, limit: 1 });
+        return res.meta?.total;
+      }),
     meta: {
       successMessage: "Job card created successfully",
       invalidatesQueryKeys: invalidates.jobCardCreated,

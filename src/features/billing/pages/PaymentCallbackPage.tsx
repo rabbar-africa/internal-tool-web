@@ -10,6 +10,7 @@ import { BILLING_OVERVIEW_KEY, useCheckoutStatusQuery } from "../api/query";
 import { BillingMessage } from "../components/BillingMessage";
 import { ReturnActions } from "../components/ReturnActions";
 import { formatLongDate } from "../utils/format";
+import { trackPurchase } from "../utils/track-purchase";
 
 const POLL_INTERVAL_MS = 3_000;
 const MAX_WAIT_MS = 90_000;
@@ -62,8 +63,9 @@ function PublicPaymentStatus({ reference }: { reference: string }) {
   useEffect(() => {
     if (succeeded) {
       queryClient.invalidateQueries({ queryKey: BILLING_OVERVIEW_KEY });
+      if (data) trackPurchase(data);
     }
-  }, [succeeded, queryClient]);
+  }, [succeeded, queryClient, data]);
 
   // Most people here paid a link from WhatsApp and have never logged in.
   const onWhatsapp = data?.onWhatsapp;

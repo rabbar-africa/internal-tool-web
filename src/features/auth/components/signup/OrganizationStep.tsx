@@ -1,4 +1,6 @@
 import { useRef, useState } from "react";
+import { pixelEnabled, signupMarketing } from "@/lib/meta-pixel";
+import { readConsent } from "@/lib/consent";
 import {
   Box,
   Button,
@@ -133,6 +135,12 @@ export function OrganizationStep({ onCompleted }: OrganizationStepProps) {
         ownerPhone: values.phone.trim(),
         promoCode: values.promoCode.trim().toUpperCase() || undefined,
         acceptTerms: true,
+        // Cookie choice and the campaign that brought them, for Meta's
+        // server-side events (sent only with consent). Only when the Pixel
+        // is configured.
+        ...(pixelEnabled()
+          ? { marketing: signupMarketing(readConsent() === "accepted") }
+          : {}),
       };
 
       setSubmitError(null);

@@ -28,11 +28,27 @@ export const authService = {
   },
 
   register: async (payload: RegisterPayload): Promise<RegisterResponse> => {
-    const response = await axios.post<{ data: RegisterResponse }>(
-      QUERY_PATH.auth.register,
-      payload,
-    );
-    return response.data.data;
+    try {
+      const response = await axios.post<{ data: RegisterResponse }>(
+        QUERY_PATH.auth.register,
+        payload,
+      );
+      return response.data.data;
+    } catch (error) {
+      // An API without ad attribution yet refuses the unknown `marketing`
+      // field (400, nothing created). Sign up without it rather than fail,
+      // so the web app and API can be deployed in either order.
+      if (payload.marketing && rejectsMarketing(error)) {
+        const { marketing: _skipped, ...rest } = payload;
+        void _skipped;
+        const response = await axios.post<{ data: RegisterResponse }>(
+          QUERY_PATH.auth.register,
+          rest,
+        );
+        return response.data.data;
+      }
+      throw error;
+    }
   },
 
   /**
@@ -115,3 +131,12 @@ export const authService = {
     return response.data.data;
   },
 };
+
+/** The API's "property marketing should not exist" validation error. */
+function rejectsMarketing(error: unknown): boolean {
+  const res = (error as { response?: { status?: number; data?: unknown } })
+    ?.response;
+  return (
+    res?.status === 400 && JSON.stringify(res.data ?? "").includes("marketing")
+  );
+}
