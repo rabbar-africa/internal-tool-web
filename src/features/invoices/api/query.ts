@@ -1,4 +1,5 @@
 import { useQuery, useMutation, type QueryConfigType } from "@/lib/react-query";
+import { trackFirstOf } from "@/lib/meta-pixel";
 import {
   getInvoiceById,
   createInvoice,
@@ -55,6 +56,11 @@ export const useGetInvoiceByIdQuery = (id: string) =>
 export const useCreateInvoiceMutation = () => {
   return useMutation({
     mutationFn: (payload: CreateInvoicePayload) => createInvoice(payload),
+    onSuccess: () =>
+      trackFirstOf("invoice", async () => {
+        const res = await getAllInvoices({ page: 1, limit: 1 });
+        return res.meta?.total;
+      }),
 
     meta: {
       successMessage: "Invoice created successfully",

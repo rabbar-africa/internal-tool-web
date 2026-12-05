@@ -1,7 +1,8 @@
-#!/usr/bin/env sh
-. "$(dirname -- "$0")/_/husky.sh"
-
 echo "🚀 Running pre-commit checks..."
+
+# Files staged for this commit, so the format and lint fixes below are
+# re-staged for them only (not every change in the folder).
+STAGED=$(git diff --cached --name-only --diff-filter=ACMR)
 
 # Format all files
 echo "📝 Running format..."
@@ -20,6 +21,11 @@ yarn  run gen:theme-typings
 echo "🔍 Running type checks..."
 yarn check-types
 
-git add -A .
+# Re-stage the staged files with their format and lint fixes
+if [ -n "$STAGED" ]; then
+  echo "$STAGED" | while IFS= read -r f; do
+    if [ -f "$f" ]; then git add -- "$f"; fi
+  done
+fi
 
 echo "✅ Pre-commit checks completed successfully!"

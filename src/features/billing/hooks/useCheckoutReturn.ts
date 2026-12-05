@@ -5,6 +5,7 @@ import { toaster } from "@/components/ui";
 import { useQueryClient } from "@/lib/react-query";
 import { BILLING_OVERVIEW_KEY, useCheckoutStatusQuery } from "../api/query";
 import { formatLongDate } from "../utils/format";
+import { trackPurchase } from "../utils/track-purchase";
 
 const POLL_INTERVAL_MS = 3_000;
 const MAX_WAIT_MS = 90_000;
@@ -65,6 +66,7 @@ export function useCheckoutReturn() {
 
     if (status === "SUCCESS") {
       queryClient.invalidateQueries({ queryKey: BILLING_OVERVIEW_KEY });
+      if (data) trackPurchase(data);
       const until = formatLongDate(data?.currentPeriodEnd);
       const plan = data?.plan?.name;
       toaster.create({

@@ -36,7 +36,9 @@
     // "noUncheckedSideEffectImports": true,
     // "noUncheckedIndexedAccess": true,
 
-    "types": ["react", "react-dom"]
+    // No global type packages: React's types come in through its imports,
+    // and Vite's through src/vite-env.d.ts.
+    "types": []
   },
   "include": ["src", "vite.config.ts", "../../packages/ui/src/ProgressBar.tsx"],
   "exclude": ["node_modules"]

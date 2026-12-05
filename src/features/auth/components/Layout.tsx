@@ -1,4 +1,6 @@
 import { LogoLoader } from "@/components/elements/loader/Loader";
+import { openCookieSettings } from "@/lib/consent";
+import { pixelEnabled } from "@/lib/meta-pixel";
 import { Box, Flex, Stack, Text, chakra } from "@chakra-ui/react";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
@@ -126,9 +128,22 @@ export default function Layout({ children }: { children: ReactNode }) {
           </Stack>
         </Box>
 
-        <Text position="relative" fontSize="12px" color="whiteAlpha.600">
-          © {new Date().getFullYear()} Rabbar Africa
-        </Text>
+        <Flex position="relative" gap="4" align="center">
+          <Text fontSize="12px" color="whiteAlpha.600">
+            © {new Date().getFullYear()} Rabbar Africa
+          </Text>
+          {pixelEnabled() && (
+            <chakra.button
+              type="button"
+              fontSize="12px"
+              color="whiteAlpha.600"
+              _hover={{ color: "white" }}
+              onClick={openCookieSettings}
+            >
+              Cookie settings
+            </chakra.button>
+          )}
+        </Flex>
       </Flex>
 
       {/* ── Brand header — mobile and tablet ───────────────────────────── */}

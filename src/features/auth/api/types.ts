@@ -57,6 +57,19 @@ export interface RegisterPayload {
    * Processing Terms". The API refuses a signup without it.
    */
   acceptTerms: true;
+  /** Cookie choice and ad attribution (see signupMarketing in lib/meta-pixel). */
+  marketing?: {
+    consent: boolean;
+    fbp?: string;
+    fbc?: string;
+    fbclid?: string;
+    eventSourceUrl?: string;
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
+    utmContent?: string;
+    utmTerm?: string;
+  };
 }
 
 export type RegisterResponse = LoginResponse;
