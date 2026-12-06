@@ -6,6 +6,7 @@ import { SearchCombobox } from "@/components/input/SearchCombobox";
 import { useGetItemsQuery } from "@/features/items/api/query";
 import type { StockItem } from "@/shared/interface/inventory";
 import { useSetItemTrackingMutation } from "../api/query";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { formatQty } from "../utils/stock";
 import { StockModal } from "./StockModal";
 
@@ -78,7 +79,13 @@ export function TrackItemModal({
     partNumber: partNumber.trim() || null,
   };
 
+  const partNumberError =
+    partNumber.trim().length > MAX_LENGTH.partNumber
+      ? TOO_LONG({ max: MAX_LENGTH.partNumber })
+      : undefined;
+
   const save = async () => {
+    if (partNumberError) return;
     const id = item?.id ?? preset?.id ?? itemId;
     if (!id) {
       setError("Choose the item");
@@ -160,7 +167,8 @@ export function TrackItemModal({
           setPartNumber(e.target.value)
         }
         placeholder="e.g. BP-2231"
-        inputProps={{ maxLength: 80 }}
+        maxLength={MAX_LENGTH.partNumber}
+        error={partNumberError}
       />
       {isSettings && (
         <Box borderTopWidth="1px" borderColor="gray.75" pt="4">

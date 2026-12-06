@@ -39,6 +39,7 @@ import type {
 } from "@/shared/interface/inventory";
 import { PaymentModeDto } from "@/shared/interface/payment";
 import { todayIso } from "@/utils/date-of-birth";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { StockItemSelect, type ChosenItem } from "./StockItemSelect";
 
 interface LineDraft {
@@ -182,6 +183,12 @@ export function PurchaseForm({
     });
     const vatProblem = vatRegistered ? vatError(vat, total) : undefined;
     if (vatProblem) next.vat = vatProblem;
+    if (vendorName.trim().length > MAX_LENGTH.itemName) {
+      next.vendorName = TOO_LONG({ max: MAX_LENGTH.itemName });
+    }
+    if (notes.trim().length > MAX_LENGTH.notes) {
+      next.notes = TOO_LONG({ max: MAX_LENGTH.notes });
+    }
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -258,7 +265,8 @@ export function PurchaseForm({
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   setVendorName(e.target.value)
                 }
-                inputProps={{ maxLength: 200 }}
+                maxLength={MAX_LENGTH.itemName}
+                error={errors.vendorName}
               />
               <CustomSelect
                 label="How it was paid"
@@ -463,6 +471,8 @@ export function PurchaseForm({
                   setNotes(e.target.value)
                 }
                 rows={2}
+                maxLength={MAX_LENGTH.notes}
+                error={errors.notes}
               />
             </Stack>
           </Card.Body>

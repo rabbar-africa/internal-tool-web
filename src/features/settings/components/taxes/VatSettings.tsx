@@ -3,6 +3,7 @@ import { Box, Button, Flex, Grid, Stack, Text } from "@chakra-ui/react";
 import moment from "moment";
 import { CustomInput, CustomSwitch } from "@/components/input";
 import { usePermissions } from "@/hooks/usePermissions";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import {
   useGetOrganizationDetails,
   useSaveVatSettingsMutation,
@@ -40,9 +41,11 @@ export function VatSettings() {
   const { mutate, isPending } = useSaveVatSettingsMutation();
 
   const tin = cleanTin(form.taxId);
-  const tinError = TIN_PATTERN.test(tin)
-    ? undefined
-    : "Only letters, digits and dashes";
+  const tinError = !TIN_PATTERN.test(tin)
+    ? "Only letters, digits and dashes"
+    : tin.length > MAX_LENGTH.taxId
+      ? TOO_LONG({ max: MAX_LENGTH.taxId })
+      : undefined;
   const configChanged =
     form.vatRegistered !== saved.vatRegistered ||
     (form.vatRegistered && form.vatRegisteredFrom !== saved.vatRegisteredFrom);
@@ -115,6 +118,7 @@ export function VatSettings() {
             <CustomInput
               label="TIN (Tax ID)"
               placeholder="e.g. 12345678-0001"
+              maxLength={MAX_LENGTH.taxId}
               helperText="Printed on your invoices, credit notes and quotes."
               value={form.taxId}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>

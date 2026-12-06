@@ -20,6 +20,7 @@ import { CustomTextArea } from "@/components/input/CustomTextArea";
 import { CustomCheckbox } from "@/components/input/CustomCheckBox";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { RouteConstants } from "@/shared/constants/routes";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { useGetOrganizationTemplates } from "@/features/settings/api/query";
 import type { ICreditNote } from "@/shared/interface/credit-note";
 import { CREDIT_NOTE_REASON_OPTIONS } from "../../utils/credit-note-status";
@@ -343,6 +344,7 @@ export function CreditNoteForm({ invoiceId, note }: CreditNoteFormProps) {
                 required={!form.isAutoNumber}
                 placeholder="e.g. CN-000001"
                 value={fields.creditNoteNumber}
+                maxLength={MAX_LENGTH.documentNumber}
                 onChange={(e) => setField("creditNoteNumber", e.target.value)}
                 disabled={form.isAutoNumber}
                 helperText={
@@ -351,7 +353,9 @@ export function CreditNoteForm({ invoiceId, note }: CreditNoteFormProps) {
                     : undefined
                 }
                 error={
-                  form.submitted ? (form.numberError ?? undefined) : undefined
+                  (form.submitted ? form.numberError : null) ??
+                  form.lengthErrors.creditNoteNumber ??
+                  undefined
                 }
               />
             )}
@@ -382,14 +386,18 @@ export function CreditNoteForm({ invoiceId, note }: CreditNoteFormProps) {
               label="Reason details"
               placeholder="e.g. two brake pads not fitted"
               value={fields.reasonNote}
+              maxLength={MAX_LENGTH.reason}
               onChange={(e) => setField("reasonNote", e.target.value)}
+              error={form.lengthErrors.reasonNote ?? undefined}
             />
             <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap="4">
               <CustomInput
                 label="Reference"
                 placeholder="Optional"
                 value={fields.referenceNumber}
+                maxLength={MAX_LENGTH.reference}
                 onChange={(e) => setField("referenceNumber", e.target.value)}
+                error={form.lengthErrors.referenceNumber ?? undefined}
               />
               {templateOptions.length > 0 && (
                 <CustomSelect
@@ -411,7 +419,9 @@ export function CreditNoteForm({ invoiceId, note }: CreditNoteFormProps) {
               placeholder="Shown on the credit note"
               rows={3}
               value={fields.notes}
+              maxLength={MAX_LENGTH.documentNotes}
               onChange={(e) => setField("notes", e.target.value)}
+              error={form.lengthErrors.notes ?? undefined}
             />
           </Stack>
         </Box>

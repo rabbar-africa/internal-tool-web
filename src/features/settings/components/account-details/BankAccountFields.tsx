@@ -3,6 +3,7 @@ import { Box, Flex, Spinner, Stack, Text } from "@chakra-ui/react";
 import { CustomInput } from "@/components/input";
 import { SearchCombobox } from "@/components/input/SearchCombobox";
 import { CheckCircle } from "@/assets/custom/CheckCircle";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { useBanksQuery, useResolveBankAccountQuery } from "../../api";
 
 export interface BankAccountFieldValues {
@@ -101,6 +102,7 @@ export function BankAccountFields({
           required
           name="accountName"
           value={values.accountName}
+          maxLength={MAX_LENGTH.name}
           disabled={disabled || isResolving}
           placeholder={
             isResolving ? "Checking account..." : "e.g. Rabbar Africa Ltd"

@@ -13,7 +13,17 @@ import {
   ADVISORY_GROUP_OPTIONS,
   formatDeadline,
 } from "../../util/inspection";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import type { InspectionFormApi } from "./useInspectionForm";
+
+type AdvisoryFindingErrors = Partial<
+  Record<"title" | "observation" | "danger", string>
+>;
+
+interface AdvisoryErrors {
+  verdict?: { headline?: string; summary?: string };
+  findings?: Array<AdvisoryFindingErrors | undefined>;
+}
 
 const EMPTY_ADVISORY: IAdvisory = {
   verdict: { headline: "", summary: "" },
@@ -22,10 +32,12 @@ const EMPTY_ADVISORY: IAdvisory = {
 
 function AdvisoryFindingCard({
   finding,
+  errors,
   onChange,
   onRemove,
 }: {
   finding: IAdvisoryFinding;
+  errors?: AdvisoryFindingErrors;
   onChange: (patch: Partial<IAdvisoryFinding>) => void;
   onRemove: () => void;
 }) {
@@ -42,15 +54,23 @@ function AdvisoryFindingCard({
       mb="2.5"
     >
       <Flex gap="3" align="flex-start" justify="space-between" mb="2">
-        <Input
-          size="sm"
-          bg="white"
-          fontSize="13px"
-          fontWeight="600"
-          placeholder="Customer-facing title"
-          value={finding.title}
-          onChange={(e) => onChange({ title: e.target.value })}
-        />
+        <Box flex="1">
+          <Input
+            size="sm"
+            bg="white"
+            fontSize="13px"
+            fontWeight="600"
+            placeholder="Customer-facing title"
+            maxLength={MAX_LENGTH.title}
+            value={finding.title}
+            onChange={(e) => onChange({ title: e.target.value })}
+          />
+          {errors?.title ? (
+            <Text fontSize=".625rem" color="error.300" mt=".25rem">
+              {errors.title}
+            </Text>
+          ) : null}
+        </Box>
         <Button
           type="button"
           size="2xs"
@@ -110,6 +130,8 @@ function AdvisoryFindingCard({
         rows={2}
         value={finding.observation}
         onChange={(e) => onChange({ observation: e.target.value })}
+        maxLength={MAX_LENGTH.description}
+        error={errors?.observation}
       />
 
       {finding.group !== "completed" ? (
@@ -120,6 +142,8 @@ function AdvisoryFindingCard({
             placeholder="What happens if the customer ignores this?"
             value={finding.danger ?? ""}
             onChange={(e) => onChange({ danger: e.target.value })}
+            maxLength={MAX_LENGTH.description}
+            error={errors?.danger}
           />
         </Box>
       ) : null}
@@ -134,6 +158,9 @@ function AdvisoryFindingCard({
  */
 export function AdvisorySection({ form }: { form: InspectionFormApi }) {
   const { values, setFieldValue } = form.formik;
+  const advisoryErrors = form.formik.errors.advisory as
+    | AdvisoryErrors
+    | undefined;
   const { mutateAsync: draftAdvisory, isPending } = useDraftAdvisoryMutation();
 
   const advisory = values.advisory;
@@ -251,6 +278,8 @@ export function AdvisorySection({ form }: { form: InspectionFormApi }) {
                   verdict: { ...advisory.verdict, headline: e.target.value },
                 })
               }
+              maxLength={MAX_LENGTH.title}
+              error={advisoryErrors?.verdict?.headline}
             />
             <Box mt="3">
               <CustomTextArea
@@ -264,6 +293,8 @@ export function AdvisorySection({ form }: { form: InspectionFormApi }) {
                     verdict: { ...advisory.verdict, summary: e.target.value },
                   })
                 }
+                maxLength={MAX_LENGTH.description}
+                error={advisoryErrors?.verdict?.summary}
               />
             </Box>
 
@@ -286,6 +317,7 @@ export function AdvisorySection({ form }: { form: InspectionFormApi }) {
               <AdvisoryFindingCard
                 key={index}
                 finding={finding}
+                errors={advisoryErrors?.findings?.[index]}
                 onChange={(patch) => patchFinding(index, patch)}
                 onRemove={() => removeFinding(index)}
               />

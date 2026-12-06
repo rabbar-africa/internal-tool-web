@@ -7,6 +7,7 @@ import {
   type CreateOrgAddressPayload,
   type OrgAddressType,
 } from "@/shared/interface/settings";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 
 // const TYPE_OPTIONS = ORG_ADDRESS_TYPES.map((t) => ({
 //   label: t.charAt(0) + t.slice(1).toLowerCase(),
@@ -14,10 +15,19 @@ import {
 // }));
 
 const validationSchema = Yup.object({
-  addressLine1: Yup.string().required("Address line 1 is required"),
-  city: Yup.string().required("City is required"),
-  state: Yup.string().required("State is required"),
-  country: Yup.string().required("Country is required"),
+  addressLine1: Yup.string()
+    .required("Address line 1 is required")
+    .max(MAX_LENGTH.address, TOO_LONG),
+  city: Yup.string()
+    .required("City is required")
+    .max(MAX_LENGTH.place, TOO_LONG),
+  state: Yup.string()
+    .required("State is required")
+    .max(MAX_LENGTH.place, TOO_LONG),
+  country: Yup.string()
+    .required("Country is required")
+    .max(MAX_LENGTH.place, TOO_LONG),
+  postalCode: Yup.string().max(MAX_LENGTH.postalCode, TOO_LONG),
 });
 
 interface AddressStepProps {
@@ -92,6 +102,7 @@ export function AddressStep({ onCompleted, onSkip }: AddressStepProps) {
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}
           placeholder="e.g. 12 Allen Avenue"
+          maxLength={MAX_LENGTH.address}
           error={
             formik.touched.addressLine1 && formik.errors.addressLine1
               ? formik.errors.addressLine1
@@ -115,6 +126,7 @@ export function AddressStep({ onCompleted, onSkip }: AddressStepProps) {
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             placeholder="Lagos"
+            maxLength={MAX_LENGTH.place}
             error={
               formik.touched.city && formik.errors.city
                 ? formik.errors.city
@@ -129,6 +141,7 @@ export function AddressStep({ onCompleted, onSkip }: AddressStepProps) {
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             placeholder="Lagos"
+            maxLength={MAX_LENGTH.place}
             error={
               formik.touched.state && formik.errors.state
                 ? formik.errors.state
@@ -143,6 +156,7 @@ export function AddressStep({ onCompleted, onSkip }: AddressStepProps) {
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             placeholder="Nigeria"
+            maxLength={MAX_LENGTH.place}
             error={
               formik.touched.country && formik.errors.country
                 ? formik.errors.country
@@ -158,6 +172,7 @@ export function AddressStep({ onCompleted, onSkip }: AddressStepProps) {
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             placeholder="Optional"
+            maxLength={MAX_LENGTH.postalCode}
           />
           {/* <CustomInput
             label="Phone"

@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/common/PageHeader";
 import { StatCell, StatStrip } from "@/components/common/StatStrip";
 import EmptyStateComponent from "@/components/common/EmptyState";
 import { SearchInput } from "@/components/input/SearchInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { PlanLockedCard } from "@/features/billing/components/PlanLock";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { useUrlState } from "@/hooks/useUrlState";
@@ -240,6 +241,7 @@ export function StockListTemplate() {
               >
                 <SearchInput
                   placeholder="Search by name or part number"
+                  maxLength={MAX_LENGTH.search}
                   value={searchInput}
                   onChange={setSearchInput}
                   onSearch={(val: string) =>

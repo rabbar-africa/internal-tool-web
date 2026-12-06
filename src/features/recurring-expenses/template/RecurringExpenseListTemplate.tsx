@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/common/PageHeader";
 import ConsentDialog from "@/components/common/ConsentDialog";
 import { CustomSelect } from "@/components/input/CustomSelect";
 import { SearchInput } from "@/components/input/SearchInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { PlanLockedCard } from "@/features/billing/components/PlanLock";
 import { usePlanAccess } from "@/features/billing/hooks/usePlanAccess";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -294,6 +295,7 @@ export function RecurringExpenseListTemplate() {
                 />
                 <SearchInput
                   placeholder="Search by name or who it's paid to"
+                  maxLength={MAX_LENGTH.search}
                   value={searchInput}
                   onChange={setSearchInput}
                   onSearch={(val: string) =>

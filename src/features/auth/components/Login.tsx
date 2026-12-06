@@ -8,14 +8,18 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useLoginMutation } from "../api";
 import { RouteConstants } from "@/shared/constants/routes";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { takeSignOutReason } from "@/utils/session";
 
 const loginSchema = Yup.object({
   email: Yup.string()
     .trim()
     .email("Enter a valid email")
-    .required("Email is required"),
-  password: Yup.string().required("Password is required"),
+    .required("Email is required")
+    .max(MAX_LENGTH.email, TOO_LONG),
+  password: Yup.string()
+    .required("Password is required")
+    .max(MAX_LENGTH.password, TOO_LONG),
 });
 
 export function Login() {
@@ -81,6 +85,7 @@ export function Login() {
           <CustomInput
             label="Email"
             placeholder="you@business.com"
+            maxLength={MAX_LENGTH.email}
             required={true}
             disabled={loginMutation.isPending}
             error={formik.touched.email ? formik.errors.email : undefined}
@@ -99,6 +104,7 @@ export function Login() {
             <CustomInput
               label="Password"
               placeholder="Enter your password"
+              maxLength={MAX_LENGTH.password}
               type={showPassword ? "text" : "password"}
               required={true}
               disabled={loginMutation.isPending}

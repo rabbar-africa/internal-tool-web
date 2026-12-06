@@ -1,6 +1,7 @@
 import { Button, Flex, Grid, Stack } from "@chakra-ui/react";
 import { SectionTitle } from "../SectionTitle";
 import { CustomInput } from "@/components/input";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import {
   useGetOrganizationDetails,
   useUpdateOrganizationDetails,
@@ -45,6 +46,7 @@ export function Profile() {
               value={formik.values.name}
               onChange={formik.handleChange}
               name="name"
+              maxLength={MAX_LENGTH.name}
             />
             <CustomInput
               label="Business Email"
@@ -52,24 +54,28 @@ export function Profile() {
               value={formik.values.companyEmail}
               onChange={formik.handleChange}
               name="companyEmail"
+              maxLength={MAX_LENGTH.email}
             />
             <CustomInput
               label="Phone Number"
               value={formik.values.phone}
               onChange={formik.handleChange}
               name="phone"
+              maxLength={MAX_LENGTH.phone}
             />
             <CustomInput
               label="Website"
               value={formik.values.website}
               onChange={formik.handleChange}
               name="website"
+              maxLength={MAX_LENGTH.url}
             />
             <CustomInput
               label="RC Number"
               value={formik.values.rcNumber}
               onChange={formik.handleChange}
               name="rcNumber"
+              maxLength={MAX_LENGTH.registrationNumber}
             />
             {/* <Box gridColumn={{ sm: "1 / -1" }}>
               <CustomInput

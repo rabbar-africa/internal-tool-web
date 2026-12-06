@@ -16,6 +16,7 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useForgotPasswordMutation, useResetPasswordMutation } from "../api";
 import { RouteConstants } from "@/shared/constants/routes";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 
 const RESEND_COOLDOWN = 30; // seconds
 
@@ -23,7 +24,8 @@ const emailSchema = Yup.object({
   email: Yup.string()
     .trim()
     .email("Enter a valid email")
-    .required("Email is required"),
+    .required("Email is required")
+    .max(MAX_LENGTH.email, TOO_LONG),
 });
 
 const resetSchema = Yup.object({
@@ -32,6 +34,7 @@ const resetSchema = Yup.object({
     .required("Code is required"),
   password: Yup.string()
     .min(8, "Password must be at least 8 characters")
+    .max(MAX_LENGTH.password, TOO_LONG)
     .required("Password is required"),
   confirmPassword: Yup.string()
     .oneOf([Yup.ref("password")], "Passwords do not match")
@@ -93,6 +96,7 @@ export function ResetPassword() {
                 <CustomInput
                   label="Email"
                   placeholder="Enter your email"
+                  maxLength={MAX_LENGTH.email}
                   required
                   disabled={forgotMutation.isPending}
                   error={
@@ -251,6 +255,7 @@ function ResetForm({
           <CustomInput
             label="New password"
             placeholder="Enter your new password"
+            maxLength={MAX_LENGTH.password}
             type={showPassword ? "text" : "password"}
             required
             disabled={resetMutation.isPending}
@@ -278,6 +283,7 @@ function ResetForm({
           <CustomInput
             label="Confirm new password"
             placeholder="Re-enter your new password"
+            maxLength={MAX_LENGTH.password}
             type={showConfirm ? "text" : "password"}
             required
             disabled={resetMutation.isPending}

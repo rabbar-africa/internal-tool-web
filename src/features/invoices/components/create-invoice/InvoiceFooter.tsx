@@ -18,6 +18,7 @@ import { CustomSelect } from "@/components/input/CustomSelect";
 import type { IOrgTax } from "@/shared/interface/settings";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import type { CreateInvoiceFormValues } from "@/shared/interface/invoice";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import {
   discountForAmountToPay,
   NEGATIVE_TOTAL_MESSAGE,
@@ -208,6 +209,8 @@ export function InvoiceFooter({
           value={formik.values.notes}
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}
+          maxLength={MAX_LENGTH.documentNotes}
+          error={formik.errors.notes}
         />
         <CustomTextArea
           label="Terms & Conditions"
@@ -222,6 +225,8 @@ export function InvoiceFooter({
           value={formik.values.terms}
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}
+          maxLength={MAX_LENGTH.documentNotes}
+          error={formik.errors.terms}
         />
         <PlanFeatureNotice feature="invoiceTerms" />
       </Stack>
@@ -306,6 +311,8 @@ export function InvoiceFooter({
                 value={formik.values.adjustmentDescription}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
+                maxLength={MAX_LENGTH.label}
+                error={formik.errors.adjustmentDescription}
                 inputProps={{ fontSize: "11px", h: "24px", mt: "1" }}
               />
             </Box>

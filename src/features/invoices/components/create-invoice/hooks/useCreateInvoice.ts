@@ -10,6 +10,7 @@ import {
   type FormEvent,
 } from "react";
 import { toaster } from "@/components/ui";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { useLeaveGuard } from "@/components/common/LeaveGuard";
 import {
   useCreateInvoiceMutation,
@@ -204,16 +205,28 @@ const quoteDefaultValues: CreateInvoiceFormValues = {
   status: InvoiceStatusDto.DRAFT,
 };
 
+const ITEM_NAME_REQUIRED = "Item name is required";
+
 const validationSchema = Yup.object({
-  invoiceNumber: Yup.string().required("Invoice number is required"),
+  invoiceNumber: Yup.string()
+    .required("Invoice number is required")
+    .max(MAX_LENGTH.documentNumber, TOO_LONG),
   customerId: Yup.string().required("Customer is required"),
   date: Yup.string().required("Invoice date is required"),
   dueDate: Yup.string().required("Due date is required"),
+  referenceNumber: Yup.string().max(MAX_LENGTH.reference, TOO_LONG),
+  notes: Yup.string().max(MAX_LENGTH.documentNotes, TOO_LONG),
+  terms: Yup.string().max(MAX_LENGTH.documentNotes, TOO_LONG),
+  adjustmentDescription: Yup.string().max(MAX_LENGTH.label, TOO_LONG),
   lineItems: Yup.array()
     .of(
       Yup.object({
-        name: Yup.string().required("Item name is required"),
-        description: Yup.string().optional(),
+        name: Yup.string()
+          .required(ITEM_NAME_REQUIRED)
+          .max(MAX_LENGTH.itemName, TOO_LONG),
+        description: Yup.string()
+          .optional()
+          .max(MAX_LENGTH.description, TOO_LONG),
         quantity: Yup.string().required("Required"),
         rate: Yup.string().required("Required"),
       }),
@@ -224,7 +237,9 @@ const validationSchema = Yup.object({
 
 /** As the invoice's, but "Valid until" may be empty: the quote never expires. */
 const quoteValidationSchema = validationSchema.shape({
-  invoiceNumber: Yup.string().required("Quote number is required"),
+  invoiceNumber: Yup.string()
+    .required("Quote number is required")
+    .max(MAX_LENGTH.documentNumber, TOO_LONG),
   date: Yup.string().required("Quote date is required"),
   dueDate: Yup.string().optional(),
 });
@@ -234,22 +249,29 @@ function firstInvoiceError(
   errors: FormikErrors<CreateInvoiceFormValues>,
 ): string | undefined {
   const field =
-    errors.customerId ?? errors.invoiceNumber ?? errors.date ?? errors.dueDate;
+    errors.customerId ??
+    errors.invoiceNumber ??
+    errors.referenceNumber ??
+    errors.date ??
+    errors.dueDate;
   if (field) return field;
 
+  // Below the items on the form.
+  const footer = errors.adjustmentDescription ?? errors.notes ?? errors.terms;
+
   const { lineItems } = errors;
-  if (!lineItems) return undefined;
+  if (!lineItems) return footer;
   if (typeof lineItems === "string") return lineItems;
 
   const rows = lineItems as (FormikErrors<LineItemFormRow> | undefined)[];
   // Every row has an error: nothing has been entered yet, not one bad row.
-  if (rows.length && rows.every((row) => row?.name)) {
+  if (rows.length && rows.every((row) => row?.name === ITEM_NAME_REQUIRED)) {
     return "Add at least one item to the invoice";
   }
   const index = rows.findIndex(Boolean);
   const row = rows[index];
   const message = row?.name ?? row?.quantity ?? row?.rate ?? row?.description;
-  return message ? `Item ${index + 1}: ${message}` : undefined;
+  return message ? `Item ${index + 1}: ${message}` : footer;
 }
 
 export interface UseInvoiceFormOptions {

@@ -12,6 +12,7 @@ import {
 } from "@chakra-ui/react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { CustomInput } from "@/components/input/CustomInput";
 import { CustomNumberInput } from "@/components/input/CustomNumberInput";
 import { CustomSelect } from "@/components/input/CustomSelect";
@@ -66,6 +67,8 @@ const validationSchema = Yup.object({
     .typeError("Amount must be a number")
     .moreThan(0, "Amount must be greater than 0")
     .required("Amount is required"),
+  referenceNumber: Yup.string().max(MAX_LENGTH.reference, TOO_LONG),
+  notes: Yup.string().max(MAX_LENGTH.notes, TOO_LONG),
 });
 
 interface TransferModalProps {
@@ -275,16 +278,20 @@ export function TransferModal({
                         : "Reference Number (optional)"
                     }
                     name="referenceNumber"
+                    maxLength={MAX_LENGTH.reference}
                     value={values.referenceNumber}
                     onChange={formik.handleChange}
+                    error={errors.referenceNumber}
                     placeholder="e.g. slip or transaction number"
                   />
                   <CustomTextArea
                     label="Notes (optional)"
                     name="notes"
+                    maxLength={MAX_LENGTH.notes}
                     rows={2}
                     value={values.notes}
                     onChange={formik.handleChange}
+                    error={errors.notes}
                   />
 
                   <Flex gap="3" justify="flex-end" pt="2">

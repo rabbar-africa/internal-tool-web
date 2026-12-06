@@ -18,6 +18,7 @@ import type {
 } from "@/shared/interface/inventory";
 import type { IInvoiceResponse } from "@/shared/interface/invoice";
 import { todayIso } from "@/utils/date-of-birth";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { useCreateStockIssueMutation } from "../api/query";
 import { formatQty, technicianName } from "../utils/stock";
 import { ChoiceRow, StockModal } from "./StockModal";
@@ -168,6 +169,9 @@ export function IssueStockModal({
     if (!(Number(quantity) > 0)) next.quantity = "Enter how many";
     if (place === "JOB" && !jobCardId) next.place = "Choose the job card";
     if (place === "INVOICE" && !invoiceId) next.place = "Choose the invoice";
+    if (note.trim().length > MAX_LENGTH.reason) {
+      next.note = TOO_LONG({ max: MAX_LENGTH.reason });
+    }
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -336,7 +340,8 @@ export function IssueStockModal({
         onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
           setNote(e.target.value)
         }
-        inputProps={{ maxLength: 500 }}
+        maxLength={MAX_LENGTH.reason}
+        error={errors.note}
       />
     </StockModal>
   );

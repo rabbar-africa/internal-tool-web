@@ -1,6 +1,8 @@
 import type { CustomTextareaProps } from "@/shared/interface/input";
 import React from "react";
-import { Field, Textarea } from "@chakra-ui/react";
+import { Field, Flex, Textarea } from "@chakra-ui/react";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
+import { CharacterCount } from "./CharacterCount";
 
 export const CustomTextArea: React.FC<CustomTextareaProps> = ({
   label,
@@ -19,8 +21,11 @@ export const CustomTextArea: React.FC<CustomTextareaProps> = ({
   onChange,
   onBlur,
   name,
+  maxLength,
   ...props
 }) => {
+  // Every text field has a limit; a form sets its own from MAX_LENGTH.
+  const max = textAreaProps?.maxLength ?? maxLength ?? MAX_LENGTH.multiLine;
   return (
     <Field.Root
       gap={0}
@@ -60,17 +65,21 @@ export const CustomTextArea: React.FC<CustomTextareaProps> = ({
         }}
         {...props}
         {...textAreaProps}
+        maxLength={max}
       />
-      {error && (
-        <Field.ErrorText mt={".25rem"} fontSize={".625rem"}>
-          {error}
-        </Field.ErrorText>
-      )}
-      {helperText && !error && (
-        <Field.HelperText mt={".25rem"} fontSize={".625rem"}>
-          {helperText}
-        </Field.HelperText>
-      )}
+      <Flex align="flex-start">
+        {error && (
+          <Field.ErrorText mt={".25rem"} fontSize={".625rem"}>
+            {error}
+          </Field.ErrorText>
+        )}
+        {helperText && !error && (
+          <Field.HelperText mt={".25rem"} fontSize={".625rem"}>
+            {helperText}
+          </Field.HelperText>
+        )}
+        <CharacterCount value={value ?? textAreaProps?.value} max={max} />
+      </Flex>
     </Field.Root>
   );
 };

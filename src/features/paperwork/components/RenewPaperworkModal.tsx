@@ -16,6 +16,7 @@ import type { IPaperwork } from "@/shared/interface/paperwork";
 import { useRenewPaperworkForm } from "../hooks";
 import { formatDate, formatDocumentType } from "../utils/paperwork";
 import { FileUploadField } from "./FileUploadField";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 
 interface RenewPaperworkModalProps {
   open: boolean;
@@ -118,6 +119,8 @@ export function RenewPaperworkModal({
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     placeholder="New policy / certificate no."
+                    maxLength={MAX_LENGTH.reference}
+                    error={err("referenceNumber")}
                   />
 
                   <CustomTextArea
@@ -128,6 +131,8 @@ export function RenewPaperworkModal({
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     placeholder="Notes about this renewal..."
+                    maxLength={MAX_LENGTH.notes}
+                    error={err("notes")}
                   />
 
                   <FileUploadField

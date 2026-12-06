@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/common/PageHeader";
 import { StatCell, StatStrip } from "@/components/common/StatStrip";
 import { CustomInput } from "@/components/input/CustomInput";
 import { SearchInput } from "@/components/input/SearchInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import {
   AccountFilterSelect,
   formatAccountLabel,
@@ -207,6 +208,7 @@ export function PurchaseListTemplate() {
           />
           <SearchInput
             placeholder="Search by number, supplier or item"
+            maxLength={MAX_LENGTH.search}
             value={searchInput}
             onChange={setSearchInput}
             onSearch={(val: string) => setFilters({ search: val, page: 1 })}

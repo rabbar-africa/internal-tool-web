@@ -6,6 +6,7 @@ import ConsentDialog from "@/components/common/ConsentDialog";
 import { CustomSelect } from "@/components/input/CustomSelect";
 import { DateField } from "@/components/input/DateField";
 import { SearchInput } from "@/components/input/SearchInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { ExportMenu } from "@/features/exports/components";
 import { PlanLimitNotice } from "@/features/billing/components/PlanLock";
 import { usePlanAccess } from "@/features/billing/hooks/usePlanAccess";
@@ -198,6 +199,7 @@ export function QuotationListTemplate() {
               />
             </Flex>
             <SearchInput
+              maxLength={MAX_LENGTH.search}
               placeholder="Search by quote #, customer, reference"
               value={searchInput}
               onChange={setSearchInput}

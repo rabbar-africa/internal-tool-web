@@ -6,6 +6,7 @@ import { toaster } from "@/components/ui/toaster";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { RouteConstants } from "@/shared/constants/routes";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { getErrorMessage } from "@/utils/handle-error";
 import { useGetOrganizationTransactionSeries } from "@/features/settings/api/query";
 import type {
@@ -227,12 +228,26 @@ export function useCreditNoteForm({ invoiceId, note }: Options) {
       ? "Enter a credit note number"
       : null;
 
+  const tooLong = (value: string, max: number) =>
+    value.trim().length > max ? TOO_LONG({ max }) : null;
+  const lengthErrors = {
+    creditNoteNumber:
+      !isEdit && !isAutoNumber
+        ? tooLong(fields.creditNoteNumber, MAX_LENGTH.documentNumber)
+        : null,
+    reasonNote: tooLong(fields.reasonNote, MAX_LENGTH.reason),
+    referenceNumber: tooLong(fields.referenceNumber, MAX_LENGTH.reference),
+    notes: tooLong(fields.notes, MAX_LENGTH.documentNotes),
+  };
+  const lengthError = Object.values(lengthErrors).find(Boolean) ?? null;
+
   const blocker =
     draft?.refusal ??
     (!hasSomething ? "Tick at least one line to credit" : null) ??
     (!linesValid ? "Fix the lines marked in red" : null) ??
     dateError ??
     numberError ??
+    lengthError ??
     previewError;
 
   const create = useCreateCreditNoteMutation();
@@ -340,6 +355,7 @@ export function useCreditNoteForm({ invoiceId, note }: Options) {
     previewError,
     dateError,
     numberError,
+    lengthErrors,
     blocker,
     submitted,
     submit,

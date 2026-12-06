@@ -4,6 +4,7 @@ import { type ColumnDef } from "@tanstack/react-table";
 import { useNavigate } from "react-router-dom";
 import { CustomTable, type TableAction } from "@/components/table";
 import { SearchInput } from "@/components/input/SearchInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { PageHeader } from "@/components/common/PageHeader";
 import { ExportMenu } from "@/features/exports/components";
 import ConsentDialog from "@/components/common/ConsentDialog";
@@ -269,6 +270,7 @@ export function PaymentListTemplate() {
               onChange={(id) => setFilters({ depositToAccountId: id, page: 1 })}
             />
             <SearchInput
+              maxLength={MAX_LENGTH.search}
               width={{ base: "100%", md: "21rem" }}
               placeholder="Search by payment #, reference, customer or plate"
               value={searchInput}

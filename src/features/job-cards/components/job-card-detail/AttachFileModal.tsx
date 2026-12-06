@@ -4,6 +4,7 @@ import { CustomFileInput } from "@/components/common/CustomFileInput";
 import { CustomSelect } from "@/components/input/CustomSelect";
 import { CustomTextArea } from "@/components/input/CustomTextArea";
 import { uploadFile } from "@/features/paperwork/api/service";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { useAttachJobCardFileMutation } from "../../api/query";
 
 interface AttachFileModalProps {
@@ -38,8 +39,13 @@ export function AttachFileModal({
     onClose();
   };
 
+  const notesError =
+    notes.length > MAX_LENGTH.notes
+      ? TOO_LONG({ max: MAX_LENGTH.notes })
+      : undefined;
+
   const handleSubmit = async () => {
-    if (!file) return;
+    if (!file || notesError) return;
     setIsUploading(true);
     try {
       const uploaded = await uploadFile(file, "job-cards");
@@ -105,6 +111,8 @@ export function AttachFileModal({
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Optional note about this file"
                   rows={2}
+                  maxLength={MAX_LENGTH.notes}
+                  error={notesError}
                 />
               </Stack>
             </Dialog.Body>

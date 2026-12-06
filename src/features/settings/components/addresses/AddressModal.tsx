@@ -13,6 +13,7 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import { CustomInput, CustomSelect, CustomSwitch } from "@/components/input";
 import { chakraScrollbarStyle } from "@/shared/constants/styles";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import {
   ORG_ADDRESS_TYPES,
   type CreateOrgAddressPayload,
@@ -36,9 +37,20 @@ const typeOptions = ORG_ADDRESS_TYPES.map((t) => ({
 
 const validationSchema = Yup.object({
   type: Yup.string().required("Type is required"),
-  addressLine1: Yup.string().required("Address line 1 is required"),
-  city: Yup.string().required("City is required"),
-  country: Yup.string().required("Country is required"),
+  label: Yup.string().max(MAX_LENGTH.label, TOO_LONG),
+  attention: Yup.string().max(MAX_LENGTH.name, TOO_LONG),
+  addressLine1: Yup.string()
+    .required("Address line 1 is required")
+    .max(MAX_LENGTH.address, TOO_LONG),
+  city: Yup.string()
+    .required("City is required")
+    .max(MAX_LENGTH.place, TOO_LONG),
+  state: Yup.string().max(MAX_LENGTH.place, TOO_LONG),
+  country: Yup.string()
+    .required("Country is required")
+    .max(MAX_LENGTH.place, TOO_LONG),
+  postalCode: Yup.string().max(MAX_LENGTH.postalCode, TOO_LONG),
+  phone: Yup.string().max(MAX_LENGTH.phone, TOO_LONG),
 });
 
 export function AddressModal({ open, onClose, address }: AddressModalProps) {
@@ -118,6 +130,12 @@ export function AddressModal({ open, onClose, address }: AddressModalProps) {
                       name="label"
                       value={formik.values.label ?? ""}
                       onChange={formik.handleChange}
+                      maxLength={MAX_LENGTH.label}
+                      error={
+                        formik.touched.label
+                          ? (formik.errors.label as string)
+                          : undefined
+                      }
                     />
                     <CustomSelect
                       label="Type"
@@ -139,6 +157,12 @@ export function AddressModal({ open, onClose, address }: AddressModalProps) {
                     name="attention"
                     value={formik.values.attention ?? ""}
                     onChange={formik.handleChange}
+                    maxLength={MAX_LENGTH.name}
+                    error={
+                      formik.touched.attention
+                        ? (formik.errors.attention as string)
+                        : undefined
+                    }
                   />
                   <CustomInput
                     label="Street"
@@ -147,6 +171,7 @@ export function AddressModal({ open, onClose, address }: AddressModalProps) {
                     inputProps={{ id: "street" }}
                     value={formik.values.addressLine1 ?? ""}
                     placeholder="12 Bode Thomas Street"
+                    maxLength={MAX_LENGTH.address}
                     onChange={formik.handleChange}
                     error={
                       formik.touched.addressLine1
@@ -176,6 +201,7 @@ export function AddressModal({ open, onClose, address }: AddressModalProps) {
                           : undefined
                       }
                       placeholder="Surulere"
+                      maxLength={MAX_LENGTH.place}
                     />
                     <CustomInput
                       label="State / Region"
@@ -183,6 +209,12 @@ export function AddressModal({ open, onClose, address }: AddressModalProps) {
                       value={formik.values.state ?? ""}
                       onChange={formik.handleChange}
                       placeholder="Lagos"
+                      maxLength={MAX_LENGTH.place}
+                      error={
+                        formik.touched.state
+                          ? (formik.errors.state as string)
+                          : undefined
+                      }
                     />
                     <CustomInput
                       label="Country"
@@ -196,6 +228,7 @@ export function AddressModal({ open, onClose, address }: AddressModalProps) {
                           : undefined
                       }
                       placeholder="Nigeria"
+                      maxLength={MAX_LENGTH.place}
                     />
                     <CustomInput
                       label="Postal Code"
@@ -203,6 +236,12 @@ export function AddressModal({ open, onClose, address }: AddressModalProps) {
                       value={formik.values.postalCode ?? ""}
                       onChange={formik.handleChange}
                       placeholder="101283 "
+                      maxLength={MAX_LENGTH.postalCode}
+                      error={
+                        formik.touched.postalCode
+                          ? (formik.errors.postalCode as string)
+                          : undefined
+                      }
                     />
                   </Grid>
                   <CustomInput
@@ -210,6 +249,12 @@ export function AddressModal({ open, onClose, address }: AddressModalProps) {
                     name="phone"
                     value={formik.values.phone ?? ""}
                     onChange={formik.handleChange}
+                    maxLength={MAX_LENGTH.phone}
+                    error={
+                      formik.touched.phone
+                        ? (formik.errors.phone as string)
+                        : undefined
+                    }
                   />
                   <CustomSwitch
                     reversed

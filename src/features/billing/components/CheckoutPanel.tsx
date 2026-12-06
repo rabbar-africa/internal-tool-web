@@ -16,6 +16,7 @@ import { useCheckoutMutation, useCheckoutPreviewQuery } from "../api/query";
 import type { BillingInterval, BillingPlan } from "../api/types";
 import { formatPrice } from "../utils/format";
 import { describeAnnualSaving } from "../utils/interval";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 
 interface CheckoutPanelProps {
   plan: BillingPlan;
@@ -238,13 +239,13 @@ export function CheckoutPanel({
                     label="Promo code"
                     name="promoCode"
                     value={promoInput}
+                    maxLength={MAX_LENGTH.promoCode}
                     onChange={(e) =>
                       setPromoInput(e.target.value.toUpperCase())
                     }
                     placeholder="e.g. WELCOME50"
                     inputProps={{
                       bg: "white",
-                      maxLength: 32,
                       autoComplete: "off",
                       autoCapitalize: "characters",
                       "aria-invalid": promoError ? true : undefined,

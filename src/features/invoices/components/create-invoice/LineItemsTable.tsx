@@ -23,6 +23,7 @@ import type {
 import type { Item } from "@/shared/interface/item";
 import { AddNewItemModal } from "./AddNewItemModal";
 import { addComma } from "@/utils/format-number";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 
 interface LineItemsTableProps {
   formik: FormikProps<CreateInvoiceFormValues>;
@@ -158,6 +159,7 @@ const LineItemRow = memo(function LineItemRow({
             onSearchChange={onItemSearch}
             onChange={(val) => handleItemSelect(idx, val)}
             onInputChange={handleNameInput}
+            maxLength={MAX_LENGTH.itemName}
             placeholder="Select or type an item name..."
             error={nameError}
             footerAction={addItemAction}
@@ -166,6 +168,7 @@ const LineItemRow = memo(function LineItemRow({
             placeholder="Item description"
             name={`lineItems.${idx}.description`}
             value={lineItem.description}
+            maxLength={MAX_LENGTH.description}
             onChange={handleChange}
             onBlur={handleBlur}
             inputProps={{ fontSize: "12px" }}
@@ -275,6 +278,7 @@ const LineItemRow = memo(function LineItemRow({
           onSearchChange={onItemSearch}
           onChange={(val) => handleItemSelect(idx, val)}
           onInputChange={handleNameInput}
+          maxLength={MAX_LENGTH.itemName}
           placeholder="Select or type an item name..."
           error={nameError}
           footerAction={addItemAction}
@@ -284,6 +288,7 @@ const LineItemRow = memo(function LineItemRow({
           placeholder="Item description"
           name={`lineItems.${idx}.description`}
           value={lineItem.description}
+          maxLength={MAX_LENGTH.description}
           onChange={handleChange}
           onBlur={handleBlur}
           error={descriptionError}

@@ -17,15 +17,22 @@ import type {
   JobCardStatus,
 } from "@/shared/interface/job-card";
 import { formatPhoneDisplay } from "@/shared/constants/whatsapp";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 
 const validationSchema = Yup.object({
   clientId: Yup.string(),
-  customerName: Yup.string().when("clientId", {
-    is: (clientId: string) => !clientId,
-    then: (schema) =>
-      schema.required("Select a customer or enter a customer name"),
-    otherwise: (schema) => schema,
-  }),
+  customerName: Yup.string()
+    .max(MAX_LENGTH.name, TOO_LONG)
+    .when("clientId", {
+      is: (clientId: string) => !clientId,
+      then: (schema) =>
+        schema.required("Select a customer or enter a customer name"),
+      otherwise: (schema) => schema,
+    }),
+  customerPhone: Yup.string().max(MAX_LENGTH.phone, TOO_LONG),
+  complaint: Yup.string().max(MAX_LENGTH.description, TOO_LONG),
+  diagnosisNotes: Yup.string().max(MAX_LENGTH.notes, TOO_LONG),
+  notes: Yup.string().max(MAX_LENGTH.notes, TOO_LONG),
   vehicleYear: Yup.number()
     .transform((value, original) => (original === "" ? undefined : value))
     .typeError("Year must be a number")

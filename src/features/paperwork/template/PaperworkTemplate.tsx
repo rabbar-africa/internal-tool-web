@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Box, Button, Flex, Stack } from "@chakra-ui/react";
 import { CustomSelect } from "@/components/input/CustomSelect";
 import { SearchInput } from "@/components/input/SearchInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { CustomTable, type TableAction } from "@/components/table";
 import { PageHeader } from "@/components/common/PageHeader";
 import { useUrlState } from "@/hooks/useUrlState";
@@ -147,6 +148,7 @@ export function PaperworkTemplate() {
 
             <SearchInput
               placeholder="Search issuer or reference"
+              maxLength={MAX_LENGTH.search}
               value={searchInput}
               onChange={setSearchInput}
               onSearch={(val) => setFilters({ search: val, page: 1 })}

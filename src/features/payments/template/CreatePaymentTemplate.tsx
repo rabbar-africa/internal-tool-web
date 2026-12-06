@@ -19,6 +19,7 @@ import { PaymentSummary } from "@/features/payments/components/create-payment/Pa
 import { InvoicePreview } from "@/features/payments/components/create-payment/InvoicePreview";
 import { PresetPaymentFields } from "@/features/payments/components/create-payment/PresetPaymentFields";
 import { SectionCard } from "@/features/payments/components/create-payment/SectionCard";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 
 export function CreatePaymentTemplate() {
   const {
@@ -117,7 +118,9 @@ export function CreatePaymentTemplate() {
                 rows={3}
                 placeholder="Add an internal note for this payment…"
                 value={formik.values.notes}
+                maxLength={MAX_LENGTH.notes}
                 onChange={formik.handleChange}
+                error={formik.errors.notes}
               />
             </SectionCard>
           </>
@@ -157,7 +160,9 @@ export function CreatePaymentTemplate() {
                 rows={3}
                 placeholder="Add an internal note for this payment…"
                 value={formik.values.notes}
+                maxLength={MAX_LENGTH.notes}
                 onChange={formik.handleChange}
+                error={formik.errors.notes}
               />
             </SectionCard>
 

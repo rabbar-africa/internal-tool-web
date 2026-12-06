@@ -33,6 +33,7 @@ import type {
   StockAdjustmentLine,
 } from "@/shared/interface/inventory";
 import { todayIso } from "@/utils/date-of-birth";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { getStockItems } from "../api/service";
 import {
   useCreateStockAdjustmentMutation,
@@ -267,6 +268,12 @@ export function CreateCountTemplate() {
     e.preventDefault();
     const next: Record<string, string> = {};
     if (!reason.trim()) next.reason = "Say why it was counted";
+    else if (reason.trim().length > MAX_LENGTH.adjustmentReason) {
+      next.reason = TOO_LONG({ max: MAX_LENGTH.adjustmentReason });
+    }
+    if (notes.trim().length > MAX_LENGTH.notes) {
+      next.notes = TOO_LONG({ max: MAX_LENGTH.notes });
+    }
     const filled = lines.filter((l) => l.itemId && l.counted !== "");
     if (!filled.length)
       next.lines = "Enter what you counted for at least one item";
@@ -322,7 +329,7 @@ export function CreateCountTemplate() {
                   }
                   placeholder="e.g. Month-end count, Damaged"
                   error={errors.reason}
-                  inputProps={{ maxLength: 200 }}
+                  maxLength={MAX_LENGTH.adjustmentReason}
                 />
               </Grid>
             </Card.Body>
@@ -438,6 +445,8 @@ export function CreateCountTemplate() {
               setNotes(e.target.value)
             }
             rows={2}
+            maxLength={MAX_LENGTH.notes}
+            error={errors.notes}
           />
 
           <Flex justify="flex-end" gap="3">

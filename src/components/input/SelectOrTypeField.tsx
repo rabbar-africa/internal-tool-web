@@ -23,6 +23,8 @@ interface SelectOrTypeFieldProps {
   /** Placeholder for the manual-typing mode. */
   typePlaceholder?: string;
   name?: string;
+  /** Most characters when typed by hand. Pick one from MAX_LENGTH. */
+  maxLength?: number;
 }
 
 /**
@@ -44,6 +46,7 @@ export function SelectOrTypeField({
   placeholder,
   typePlaceholder,
   name,
+  maxLength,
 }: SelectOrTypeFieldProps) {
   const [mode, setMode] = useState<"select" | "type">("select");
 
@@ -111,6 +114,7 @@ export function SelectOrTypeField({
           }
           onBlur={onBlur}
           error={error}
+          maxLength={maxLength}
         />
       )}
     </Box>

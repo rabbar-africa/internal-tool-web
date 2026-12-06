@@ -13,6 +13,7 @@ import type {
 import { useCreateCustomerMutation } from "@/features/customers/api/query";
 import { removeFalsyAndEmptyArrayFields } from "@/utils/object-formatter";
 import { phoneField } from "@/utils/phone";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 
 interface AddNewCustomerModalProps {
   open: boolean;
@@ -21,11 +22,19 @@ interface AddNewCustomerModalProps {
 }
 
 const validationSchema = Yup.object({
-  firstName: Yup.string().required("First name is required"),
-  lastName: Yup.string().required("Last name is required"),
+  firstName: Yup.string()
+    .required("First name is required")
+    .max(MAX_LENGTH.personName, TOO_LONG),
+  lastName: Yup.string()
+    .required("Last name is required")
+    .max(MAX_LENGTH.personName, TOO_LONG),
   displayName: Yup.string().required("Display name is required"),
-  email: Yup.string().email("Invalid email"),
-  phone: phoneField(),
+  email: Yup.string().email("Invalid email").max(MAX_LENGTH.email, TOO_LONG),
+  phone: phoneField().max(MAX_LENGTH.phone, TOO_LONG),
+  address: Yup.string().max(MAX_LENGTH.address, TOO_LONG),
+  city: Yup.string().max(MAX_LENGTH.place, TOO_LONG),
+  state: Yup.string().max(MAX_LENGTH.place, TOO_LONG),
+  country: Yup.string().max(MAX_LENGTH.place, TOO_LONG),
   type: Yup.string().required("Customer type is required"),
   stage: Yup.string().required("Customer stage is required"),
 });
@@ -203,6 +212,7 @@ export function AddNewCustomerModal({
                       placeholder="e.g. Emeka"
                       required
                       name="firstName"
+                      maxLength={MAX_LENGTH.personName}
                       value={formik.values.firstName}
                       onChange={handleFirstNameChange}
                       onBlur={formik.handleBlur}
@@ -217,6 +227,7 @@ export function AddNewCustomerModal({
                       placeholder="e.g. Okafor"
                       required
                       name="lastName"
+                      maxLength={MAX_LENGTH.personName}
                       value={formik.values.lastName}
                       onChange={handleLastNameChange}
                       onBlur={formik.handleBlur}
@@ -308,6 +319,7 @@ export function AddNewCustomerModal({
                       type="email"
                       placeholder="e.g. emeka@company.com"
                       name="email"
+                      maxLength={MAX_LENGTH.email}
                       value={formik.values.email}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -321,6 +333,7 @@ export function AddNewCustomerModal({
                       label="Phone Number"
                       placeholder="e.g. +234 801 234 5678"
                       name="phone"
+                      maxLength={MAX_LENGTH.phone}
                       value={formik.values.phone}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -337,6 +350,7 @@ export function AddNewCustomerModal({
                     label="Street Address"
                     placeholder="e.g. 12 Allen Avenue"
                     name="address"
+                    maxLength={MAX_LENGTH.address}
                     value={formik.values.address}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
@@ -349,6 +363,7 @@ export function AddNewCustomerModal({
                       label="City"
                       placeholder="e.g. Lagos"
                       name="city"
+                      maxLength={MAX_LENGTH.place}
                       value={formik.values.city}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -357,6 +372,7 @@ export function AddNewCustomerModal({
                       label="State"
                       placeholder="e.g. Lagos State"
                       name="state"
+                      maxLength={MAX_LENGTH.place}
                       value={formik.values.state}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -365,6 +381,7 @@ export function AddNewCustomerModal({
                       label="Country"
                       placeholder="e.g. Nigeria"
                       name="country"
+                      maxLength={MAX_LENGTH.place}
                       value={formik.values.country}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}

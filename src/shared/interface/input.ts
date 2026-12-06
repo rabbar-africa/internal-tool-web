@@ -47,6 +47,12 @@ export interface CustomInputProps extends BaseFieldProps {
   rightElement?: React.ReactNode;
   labelProps?: FieldLabelProps;
   inputProps?: InputProps;
+  /**
+   * Most characters the field takes; typing stops there. Defaults to
+   * MAX_LENGTH.singleLine (MAX_LENGTH.password for a password). Pick one from
+   * MAX_LENGTH in @/shared/constants/input-limits.
+   */
+  maxLength?: number;
 }
 
 // Custom Textarea Component
@@ -55,6 +61,12 @@ export interface CustomTextareaProps extends BaseFieldProps {
   resize?: "none" | "both" | "horizontal" | "vertical";
   labelProps?: FieldLabelProps;
   textAreaProps?: TextareaProps;
+  /**
+   * Most characters the field takes; typing stops there. Defaults to
+   * MAX_LENGTH.multiLine. Pick one from MAX_LENGTH in
+   * @/shared/constants/input-limits.
+   */
+  maxLength?: number;
 }
 
 // Custom Select Component

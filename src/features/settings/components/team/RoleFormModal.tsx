@@ -14,6 +14,7 @@ import SectionLoader from "@/components/common/SectionLoader";
 import { CustomInput } from "@/components/input/CustomInput";
 import { CustomTextArea } from "@/components/input/CustomTextArea";
 import { chakraScrollbarStyle } from "@/shared/constants/styles";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import type { IPermissionGroup } from "@/shared/interface/team";
 import type { IRole } from "@/shared/interface/user";
 import {
@@ -99,6 +100,10 @@ export function RoleFormModal({
   const handleSubmit = async () => {
     if (readOnly) return;
     if (!name.trim()) return setError("Role name is required");
+    if (name.trim().length > MAX_LENGTH.label)
+      return setError(TOO_LONG({ max: MAX_LENGTH.label }));
+    if (description.trim().length > MAX_LENGTH.description)
+      return setError(TOO_LONG({ max: MAX_LENGTH.description }));
     setError(null);
 
     const payload = {
@@ -154,6 +159,7 @@ export function RoleFormModal({
                   label="Role name"
                   required
                   placeholder="e.g. workshop_manager"
+                  maxLength={MAX_LENGTH.label}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   disabled={readOnly}
@@ -163,6 +169,7 @@ export function RoleFormModal({
                   label="Description"
                   rows={2}
                   placeholder="What this role is for"
+                  maxLength={MAX_LENGTH.description}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   disabled={readOnly}

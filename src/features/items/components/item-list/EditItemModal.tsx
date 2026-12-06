@@ -1,5 +1,6 @@
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { Button, Dialog, Flex, Grid, Portal, Stack } from "@chakra-ui/react";
 import { CustomInput } from "@/components/input/CustomInput";
 import { CustomSelect } from "@/components/input/CustomSelect";
@@ -23,8 +24,10 @@ interface EditItemModalProps {
 }
 
 const validationSchema = Yup.object({
-  name: Yup.string().required("Name is required"),
-  description: Yup.string(),
+  name: Yup.string()
+    .required("Name is required")
+    .max(MAX_LENGTH.itemName, TOO_LONG),
+  description: Yup.string().max(MAX_LENGTH.description, TOO_LONG),
   productType: Yup.string().required("Type is required"),
   unit: Yup.string(),
   rate: Yup.number()
@@ -116,6 +119,7 @@ export function EditItemModal({ open, onClose, item }: EditItemModalProps) {
                     label="Item Name"
                     required
                     name="name"
+                    maxLength={MAX_LENGTH.itemName}
                     value={formik.values.name}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
@@ -130,10 +134,12 @@ export function EditItemModal({ open, onClose, item }: EditItemModalProps) {
                   <CustomInput
                     label="Description"
                     name="description"
+                    maxLength={MAX_LENGTH.description}
                     value={formik.values.description}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     placeholder="Brief description..."
+                    error={formik.errors.description}
                   />
 
                   <Grid templateColumns="1fr 1fr" gap="4">

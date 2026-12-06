@@ -23,6 +23,7 @@ import {
   type JobCardPriority,
   type JobCardStatus,
 } from "@/shared/interface/job-card";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { useJobCardForm } from "./useJobCardForm";
 
 interface JobCardFormProps {
@@ -140,6 +141,7 @@ export function JobCardForm({
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder="e.g. Emeka Okafor"
+                maxLength={MAX_LENGTH.name}
                 error={
                   formik.touched.customerName && formik.errors.customerName
                     ? formik.errors.customerName
@@ -153,6 +155,12 @@ export function JobCardForm({
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder="e.g. 0801 234 5678"
+                maxLength={MAX_LENGTH.phone}
+                error={
+                  formik.touched.customerPhone && formik.errors.customerPhone
+                    ? formik.errors.customerPhone
+                    : undefined
+                }
               />
             </Grid>
           </Card.Body>
@@ -304,6 +312,12 @@ export function JobCardForm({
                 onBlur={formik.handleBlur}
                 placeholder="What the customer reported, e.g. grinding noise when braking"
                 rows={3}
+                maxLength={MAX_LENGTH.description}
+                error={
+                  formik.touched.complaint && formik.errors.complaint
+                    ? formik.errors.complaint
+                    : undefined
+                }
               />
               <CustomTextArea
                 label="Diagnosis Notes"
@@ -313,6 +327,12 @@ export function JobCardForm({
                 onBlur={formik.handleBlur}
                 placeholder="Workshop findings after inspection"
                 rows={3}
+                maxLength={MAX_LENGTH.notes}
+                error={
+                  formik.touched.diagnosisNotes && formik.errors.diagnosisNotes
+                    ? formik.errors.diagnosisNotes
+                    : undefined
+                }
               />
               <CustomTextArea
                 label="Internal Notes"
@@ -322,6 +342,12 @@ export function JobCardForm({
                 onBlur={formik.handleBlur}
                 placeholder="Anything else worth noting"
                 rows={2}
+                maxLength={MAX_LENGTH.notes}
+                error={
+                  formik.touched.notes && formik.errors.notes
+                    ? formik.errors.notes
+                    : undefined
+                }
               />
             </Stack>
           </Card.Body>

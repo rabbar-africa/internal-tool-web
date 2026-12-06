@@ -11,6 +11,7 @@ import {
 } from "@chakra-ui/react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { CustomInput, CustomTextArea } from "@/components/input";
 import type { IExpenseCategory } from "@/shared/interface/expense-category";
 import {
@@ -32,8 +33,8 @@ const validationSchema = Yup.object({
   name: Yup.string()
     .trim()
     .required("Give it a name")
-    .max(60, "Keep it to 60 characters"),
-  description: Yup.string().max(200, "Keep it to 200 characters"),
+    .max(MAX_LENGTH.label, TOO_LONG),
+  description: Yup.string().max(MAX_LENGTH.categoryDescription, TOO_LONG),
 });
 
 /** Add a category, or rename one (a default too). */
@@ -164,7 +165,7 @@ export function ExpenseCategoryModal({
                     placeholder="e.g. Fuel"
                     required
                     name="name"
-                    inputProps={{ maxLength: 60 }}
+                    maxLength={MAX_LENGTH.label}
                     value={formik.values.name}
                     onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                       setHiddenMatch(null);
@@ -180,6 +181,7 @@ export function ExpenseCategoryModal({
                     label="Description (optional)"
                     placeholder="What goes in it"
                     name="description"
+                    maxLength={MAX_LENGTH.categoryDescription}
                     rows={2}
                     value={formik.values.description}
                     onChange={formik.handleChange}

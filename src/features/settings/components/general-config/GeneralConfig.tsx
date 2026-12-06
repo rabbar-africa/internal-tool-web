@@ -28,6 +28,7 @@ import {
   TIME_FORMAT_OPTIONS,
   type UpdateOrgConfigPayload,
 } from "@/shared/interface/settings";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { SettingsSubPage } from "../SettingsSubPage";
 import {
   useGetOrganizationDetails,
@@ -261,6 +262,7 @@ export function GeneralConfig() {
               label="Brand font"
               placeholder="e.g. Inter, Roboto"
               name="brandFont"
+              maxLength={MAX_LENGTH.label}
               value={values.brandFont ?? ""}
               onChange={formik.handleChange}
             />
@@ -273,6 +275,7 @@ export function GeneralConfig() {
                 label="Invoice footer"
                 placeholder="Text shown at the bottom of every invoice"
                 name="invoiceFooter"
+                maxLength={MAX_LENGTH.documentNotes}
                 rows={2}
                 value={values.invoiceFooter ?? ""}
                 onChange={formik.handleChange}
@@ -283,6 +286,7 @@ export function GeneralConfig() {
                 label="Default invoice notes"
                 placeholder="Default notes prefilled on new invoices"
                 name="invoiceNotesDefault"
+                maxLength={MAX_LENGTH.documentNotes}
                 rows={2}
                 value={values.invoiceNotesDefault ?? ""}
                 onChange={formik.handleChange}
@@ -293,6 +297,7 @@ export function GeneralConfig() {
                 label="Default invoice terms"
                 placeholder="Default terms & conditions prefilled on new invoices"
                 name="invoiceTermsDefault"
+                maxLength={MAX_LENGTH.documentNotes}
                 rows={2}
                 disabled={!hasFeature("invoiceTerms")}
                 value={values.invoiceTermsDefault ?? ""}

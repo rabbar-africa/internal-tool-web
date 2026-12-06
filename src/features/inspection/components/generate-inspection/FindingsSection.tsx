@@ -19,6 +19,7 @@ import {
 import { STATUS_OPTIONS } from "./inspection-form.types";
 import type { Finding } from "./inspection-form.types";
 import { FileTextIcon, PlusIcon, TrashIcon } from "@/assets/custom";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import type { InspectionFormApi } from "./useInspectionForm";
 
 interface FindingRowProps {
@@ -102,6 +103,7 @@ const FindingRow = memo(function FindingRow({
           <SearchCombobox
             label="Component"
             placeholder="Search or type a component..."
+            maxLength={MAX_LENGTH.itemName}
             required
             options={componentOptions}
             value={finding.component || undefined}
@@ -127,6 +129,7 @@ const FindingRow = memo(function FindingRow({
           <SearchCombobox
             label="Status"
             placeholder="Select or type a status..."
+            maxLength={MAX_LENGTH.label}
             required
             options={STATUS_OPTIONS}
             value={finding.status || undefined}
@@ -150,6 +153,12 @@ const FindingRow = memo(function FindingRow({
           value={finding.observation}
           onChange={handleChange}
           onBlur={handleBlur}
+          maxLength={MAX_LENGTH.description}
+          error={
+            touched?.observation && error?.observation
+              ? error.observation
+              : undefined
+          }
         />
       </Box>
     </Box>

@@ -11,6 +11,7 @@ import {
 } from "@chakra-ui/react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import {
   CustomInput,
   CustomNumberInput,
@@ -32,6 +33,8 @@ interface InvoiceNumberConfigModalProps {
 }
 
 const validationSchema = Yup.object({
+  prefix: Yup.string().max(MAX_LENGTH.seriesAffix, TOO_LONG),
+  suffix: Yup.string().max(MAX_LENGTH.seriesAffix, TOO_LONG),
   separator: Yup.string().max(3, "Keep it short"),
   padding: Yup.number()
     .typeError("Padding must be a number")
@@ -156,15 +159,19 @@ export function InvoiceNumberConfigModal({
                       label="Prefix"
                       placeholder="RINV"
                       name="prefix"
+                      maxLength={MAX_LENGTH.seriesAffix}
                       value={values.prefix}
                       onChange={formik.handleChange}
+                      error={formik.errors.prefix}
                     />
                     <CustomInput
                       label="Suffix"
                       placeholder="2026"
                       name="suffix"
+                      maxLength={MAX_LENGTH.seriesAffix}
                       value={values.suffix}
                       onChange={formik.handleChange}
+                      error={formik.errors.suffix}
                     />
                     <SeparatorSelect
                       value={values.separator ?? ""}

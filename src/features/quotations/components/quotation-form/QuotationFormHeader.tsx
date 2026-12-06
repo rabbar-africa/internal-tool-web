@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Box, Button, Flex, Grid, Stack, Text } from "@chakra-ui/react";
 import type { FormikProps } from "formik";
 import { CustomInput } from "@/components/input/CustomInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { CustomSelect } from "@/components/input/CustomSelect";
 import type { CreateInvoiceFormValues } from "@/shared/interface/invoice";
 import {
@@ -84,6 +85,7 @@ export function QuotationFormHeader(props: QuotationFormHeaderProps) {
           required
           placeholder="e.g. EST-000001"
           name="invoiceNumber"
+          maxLength={MAX_LENGTH.documentNumber}
           value={formik.values.invoiceNumber}
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}
@@ -168,9 +170,11 @@ export function QuotationFormHeader(props: QuotationFormHeaderProps) {
           label="Reference"
           placeholder="e.g. the customer's PO number (optional)"
           name="referenceNumber"
+          maxLength={MAX_LENGTH.reference}
           value={formik.values.referenceNumber}
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}
+          error={formik.errors.referenceNumber}
         />
 
         {templateOptions.length > 1 ? (

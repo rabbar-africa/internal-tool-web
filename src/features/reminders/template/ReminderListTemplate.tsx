@@ -6,6 +6,7 @@ import { type ColumnDef } from "@tanstack/react-table";
 import { useNavigate } from "react-router-dom";
 import { CustomTable } from "@/components/table";
 import { SearchInput } from "@/components/input/SearchInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { CustomSelect } from "@/components/input/CustomSelect";
 import { PageHeader } from "@/components/common/PageHeader";
 import { RouteConstants } from "@/shared/constants/routes";
@@ -279,6 +280,7 @@ export function ReminderListTemplate() {
                 />
                 <SearchInput
                   placeholder="Search by title or notes"
+                  maxLength={MAX_LENGTH.search}
                   value={searchInput}
                   onChange={setSearchInput}
                   onSearch={(val: string) =>

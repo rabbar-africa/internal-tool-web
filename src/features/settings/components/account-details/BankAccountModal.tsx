@@ -16,6 +16,7 @@ import { CustomInput } from "@/components/input/CustomInput";
 import { CustomNumberInput } from "@/components/input/CustomNumberInput";
 import { BankAccountFields } from "./BankAccountFields";
 import { chakraScrollbarStyle } from "@/shared/constants/styles";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import type {
   CreateOrgBankAccountPayload,
   IOrgBankAccount,
@@ -43,7 +44,9 @@ type BankAccountFormValues = Omit<
 
 const bankSchema = Yup.object({
   bankName: Yup.string().required("Bank is required"),
-  accountName: Yup.string().required("Account name is required"),
+  accountName: Yup.string()
+    .required("Account name is required")
+    .max(MAX_LENGTH.name, TOO_LONG),
   accountNumber: Yup.string()
     .required("Account number is required")
     .matches(/^\d{10}$/, "Account number must be exactly 10 digits"),
@@ -51,7 +54,9 @@ const bankSchema = Yup.object({
 
 // The Cash account has no number or bank: only a name and opening balance.
 const cashSchema = Yup.object({
-  accountName: Yup.string().required("Account name is required"),
+  accountName: Yup.string()
+    .required("Account name is required")
+    .max(MAX_LENGTH.name, TOO_LONG),
 });
 
 export function BankAccountModal({
@@ -145,6 +150,7 @@ export function BankAccountModal({
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       placeholder="e.g. Cash, Till"
+                      maxLength={MAX_LENGTH.name}
                       error={
                         formik.touched.accountName
                           ? formik.errors.accountName

@@ -15,6 +15,7 @@ import {
 } from "@chakra-ui/react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { CustomSelect } from "@/components/input/CustomSelect";
 import { CustomCheckbox } from "@/components/input/CustomCheckBox";
 import { CustomInput } from "@/components/input/CustomInput";
@@ -161,10 +162,12 @@ function ExportForm({
               (to, ctx) => !to || !ctx.parent.from || to >= ctx.parent.from,
             ),
       }),
-      password: Yup.string().matches(PASSWORD_PATTERN, {
-        message: catalog.passwordRule,
-        excludeEmptyString: true,
-      }),
+      password: Yup.string()
+        .matches(PASSWORD_PATTERN, {
+          message: catalog.passwordRule,
+          excludeEmptyString: true,
+        })
+        .max(MAX_LENGTH.password, TOO_LONG),
     }),
     onSubmit: async (values) => {
       const moduleScope = values.useScope
@@ -493,6 +496,7 @@ function ExportForm({
                   label="File protection password"
                   placeholder="Optional"
                   type={showPassword ? "text" : "password"}
+                  maxLength={MAX_LENGTH.password}
                   helperText={catalog.passwordRule}
                   error={touched.password ? errors.password : undefined}
                   inputProps={{

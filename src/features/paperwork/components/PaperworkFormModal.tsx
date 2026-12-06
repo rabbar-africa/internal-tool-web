@@ -22,6 +22,7 @@ import {
   DOCUMENT_TYPE_OPTIONS,
 } from "../utils/paperwork";
 import { FileUploadField } from "./FileUploadField";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 
 interface PaperworkFormModalProps {
   open: boolean;
@@ -173,6 +174,7 @@ export function PaperworkFormModal({
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
                         placeholder="e.g. Tinted Glass Permit"
+                        maxLength={MAX_LENGTH.title}
                         error={err("documentTypeCustom")}
                       />
                     )}
@@ -207,6 +209,8 @@ export function PaperworkFormModal({
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
                         placeholder="e.g. FRSC, Leadway"
+                        maxLength={MAX_LENGTH.name}
+                        error={err("issuer")}
                       />
                       <CustomInput
                         label="Reference Number"
@@ -215,6 +219,8 @@ export function PaperworkFormModal({
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
                         placeholder="Policy / certificate no."
+                        maxLength={MAX_LENGTH.reference}
+                        error={err("referenceNumber")}
                       />
                     </Grid>
 
@@ -227,6 +233,8 @@ export function PaperworkFormModal({
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       placeholder="Anything worth remembering about this document..."
+                      maxLength={MAX_LENGTH.notes}
+                      error={err("notes")}
                     />
 
                     {/* Digital copies */}

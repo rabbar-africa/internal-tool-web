@@ -14,6 +14,7 @@ import {
 } from "@chakra-ui/react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { useNavigate } from "react-router-dom";
 import { CustomInput } from "@/components/input/CustomInput";
 import { CustomSelect } from "@/components/input/CustomSelect";
@@ -23,9 +24,11 @@ import { useCreateItemMutation } from "@/features/items/api/query";
 import type { CreateItemPayload, ItemType } from "@/shared/interface/item";
 
 const validationSchema = Yup.object({
-  name: Yup.string().required("Item name is required"),
+  name: Yup.string()
+    .required("Item name is required")
+    .max(MAX_LENGTH.itemName, TOO_LONG),
   unitPrice: Yup.string().required("Price is required"),
-  description: Yup.string(),
+  description: Yup.string().max(MAX_LENGTH.description, TOO_LONG),
   type: Yup.string(),
   unit: Yup.string(),
 });
@@ -151,6 +154,7 @@ export function CreateItemTemplate() {
                     label="Item Name"
                     required
                     name="name"
+                    maxLength={MAX_LENGTH.itemName}
                     value={formik.values.name}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
@@ -181,6 +185,7 @@ export function CreateItemTemplate() {
                 <CustomInput
                   label="Description"
                   name="description"
+                  maxLength={MAX_LENGTH.description}
                   value={formik.values.description}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
