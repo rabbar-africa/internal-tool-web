@@ -126,6 +126,13 @@ export interface RecentJobCard {
   id: string;
   jobNumber?: string;
   customerName?: string;
+  /** The linked customer as they are now; show via jobCardCustomerName. */
+  client?: {
+    displayName: string | null;
+    firstName: string;
+    lastName: string;
+    phone: string | null;
+  } | null;
   vehicleRegistrationNumber?: string;
   status?: string;
   priority?: string;

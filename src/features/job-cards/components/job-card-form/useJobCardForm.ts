@@ -18,6 +18,10 @@ import type {
 } from "@/shared/interface/job-card";
 import { formatPhoneDisplay } from "@/shared/constants/whatsapp";
 import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
+import {
+  jobCardCustomerName,
+  jobCardCustomerPhone,
+} from "@/shared/interface/job-card";
 
 const validationSchema = Yup.object({
   clientId: Yup.string(),
@@ -92,8 +96,8 @@ export function useJobCardForm({ jobCard, onSubmit }: UseJobCardFormArgs) {
   const formik = useFormik({
     initialValues: {
       clientId: jobCard?.clientId ?? "",
-      customerName: jobCard?.customerName ?? "",
-      customerPhone: jobCard?.customerPhone ?? "",
+      customerName: jobCard ? jobCardCustomerName(jobCard) : "",
+      customerPhone: jobCard ? jobCardCustomerPhone(jobCard) : "",
       vehicleId: jobCard?.vehicleId ?? "",
       vehicleMake: jobCard?.vehicleMake ?? "",
       vehicleModel: jobCard?.vehicleModel ?? "",
