@@ -10,6 +10,7 @@ import {
 } from "@chakra-ui/react";
 import { isAxiosError } from "axios";
 import { CustomInput } from "@/components/input/CustomInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import type { StatementRange } from "@/shared/interface/banking";
 import { useEmailStatementMutation } from "../../api";
@@ -113,6 +114,7 @@ export function EmailStatementModal({
                       label="Send to"
                       type="email"
                       name="email"
+                      maxLength={MAX_LENGTH.email}
                       value={email}
                       onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
                         setEmail(event.target.value)

@@ -1,5 +1,6 @@
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { Button, Dialog, Flex, Grid, Portal, Stack } from "@chakra-ui/react";
 import { CustomInput } from "@/components/input/CustomInput";
 import { CustomSelect } from "@/components/input/CustomSelect";
@@ -9,6 +10,7 @@ import { phoneField } from "@/utils/phone";
 import { dobField, dobForUpdate, todayIso } from "@/utils/date-of-birth";
 import { formatPhoneDisplay } from "@/shared/constants/whatsapp";
 import { cleanCustomerTin } from "../customer-form/CustomerForm";
+import { NameChangeNote } from "../customer-form/NameChangeNote";
 
 interface CustomerRow {
   id: string;
@@ -33,19 +35,22 @@ interface EditCustomerModalProps {
 }
 
 const validationSchema = Yup.object({
-  firstName: Yup.string().required("First name is required"),
-  lastName: Yup.string().required("Last name is required"),
+  firstName: Yup.string()
+    .required("First name is required")
+    .max(MAX_LENGTH.personName, TOO_LONG),
+  lastName: Yup.string()
+    .required("Last name is required")
+    .max(MAX_LENGTH.personName, TOO_LONG),
   displayName: Yup.string().required("Display name is required"),
-  email: Yup.string().email("Invalid email"),
+  email: Yup.string().email("Invalid email").max(MAX_LENGTH.email, TOO_LONG),
   stage: Yup.string().required("Stage is required"),
-  address: Yup.string(),
-  city: Yup.string(),
-  state: Yup.string(),
-  country: Yup.string(),
-  taxId: Yup.string().matches(
-    /^[A-Za-z0-9\s-]*$/,
-    "Only letters, digits and dashes",
-  ),
+  address: Yup.string().max(MAX_LENGTH.address, TOO_LONG),
+  city: Yup.string().max(MAX_LENGTH.place, TOO_LONG),
+  state: Yup.string().max(MAX_LENGTH.place, TOO_LONG),
+  country: Yup.string().max(MAX_LENGTH.place, TOO_LONG),
+  taxId: Yup.string()
+    .matches(/^[A-Za-z0-9\s-]*$/, "Only letters, digits and dashes")
+    .max(MAX_LENGTH.taxId, TOO_LONG),
 });
 
 const STAGE_OPTIONS = [
@@ -80,7 +85,10 @@ export function EditCustomerModal({
       country: customer.country ?? "Nigeria",
     },
     validationSchema: validationSchema.shape({
-      phone: phoneField(formatPhoneDisplay(customer.phone)),
+      phone: phoneField(formatPhoneDisplay(customer.phone)).max(
+        MAX_LENGTH.phone,
+        TOO_LONG,
+      ),
       dob: dobField(customer.dob),
     }),
     onSubmit: async (values) => {
@@ -158,6 +166,7 @@ export function EditCustomerModal({
                       label="First Name"
                       required
                       name="firstName"
+                      maxLength={MAX_LENGTH.personName}
                       value={formik.values.firstName}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -172,6 +181,7 @@ export function EditCustomerModal({
                       label="Last Name"
                       required
                       name="lastName"
+                      maxLength={MAX_LENGTH.personName}
                       value={formik.values.lastName}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -207,6 +217,11 @@ export function EditCustomerModal({
                     }
                   />
 
+                  <NameChangeNote
+                    initial={formik.initialValues}
+                    current={formik.values}
+                  />
+
                   <CustomSelect
                     label="Stage"
                     required
@@ -230,6 +245,7 @@ export function EditCustomerModal({
                       label="Email Address"
                       type="email"
                       name="email"
+                      maxLength={MAX_LENGTH.email}
                       value={formik.values.email}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -243,6 +259,7 @@ export function EditCustomerModal({
                     <CustomInput
                       label="Phone Number"
                       name="phone"
+                      maxLength={MAX_LENGTH.phone}
                       value={formik.values.phone}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -273,6 +290,7 @@ export function EditCustomerModal({
                   <CustomInput
                     label="TIN (optional)"
                     name="taxId"
+                    maxLength={MAX_LENGTH.taxId}
                     value={formik.values.taxId}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
@@ -287,6 +305,12 @@ export function EditCustomerModal({
                   <CustomInput
                     label="Street Address"
                     name="address"
+                    maxLength={MAX_LENGTH.address}
+                    error={
+                      formik.touched.address && formik.errors.address
+                        ? formik.errors.address
+                        : undefined
+                    }
                     value={formik.values.address}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
@@ -297,6 +321,12 @@ export function EditCustomerModal({
                     <CustomInput
                       label="City"
                       name="city"
+                      maxLength={MAX_LENGTH.place}
+                      error={
+                        formik.touched.city && formik.errors.city
+                          ? formik.errors.city
+                          : undefined
+                      }
                       value={formik.values.city}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -305,6 +335,12 @@ export function EditCustomerModal({
                     <CustomInput
                       label="State"
                       name="state"
+                      maxLength={MAX_LENGTH.place}
+                      error={
+                        formik.touched.state && formik.errors.state
+                          ? formik.errors.state
+                          : undefined
+                      }
                       value={formik.values.state}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -313,6 +349,12 @@ export function EditCustomerModal({
                     <CustomInput
                       label="Country"
                       name="country"
+                      maxLength={MAX_LENGTH.place}
+                      error={
+                        formik.touched.country && formik.errors.country
+                          ? formik.errors.country
+                          : undefined
+                      }
                       value={formik.values.country}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}

@@ -8,7 +8,9 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CustomTable, type TableAction } from "@/components/table";
 import { SearchInput } from "@/components/input/SearchInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { PageHeader } from "@/components/common/PageHeader";
+import { FirstRecordPrompt } from "@/components/common/FirstRecordPrompt";
 import { ExportMenu } from "@/features/exports/components";
 import { RouteConstants } from "@/shared/constants/routes";
 import { useGetAllCustomersQuery } from "@/features/customers/api/query";
@@ -155,6 +157,14 @@ export function CustomerListTemplate() {
 
   const customers = data?.data ?? [];
   const meta = data?.meta;
+  // None at all, not just none matching a search or filter.
+  const nothingYet =
+    !isLoading &&
+    meta?.total === 0 &&
+    filters.page === 1 &&
+    !filters.search &&
+    !filters.status &&
+    !filters.stage;
 
   const csvData = customers.map((c) => ({
     displayName: c.displayName,
@@ -193,74 +203,88 @@ export function CustomerListTemplate() {
 
         <PlanLimitNotice limit="customers" />
 
-        <Box
-          pt="2rem"
-          pb="2rem"
-          bg="white"
-          px="1rem"
-          rounded=".625rem"
-          shadow="sm"
-          borderWidth="1px"
-          borderColor="gray.75"
-        >
-          <Flex
-            justifyContent="flex-start"
-            alignItems="center"
-            mb="1.5rem"
-            gap="3"
-            direction={{ base: "column", md: "row" }}
+        {nothingYet ? (
+          <FirstRecordPrompt
+            title="No customers yet"
+            description="Keep each customer's details and vehicles in one place, so their job cards, invoices and payments all link back to them."
+            actionLabel={
+              canCreate("clients") && !isAtLimit("customers")
+                ? "Add your first customer"
+                : undefined
+            }
+            onAction={() => navigate(RouteConstants.customers.create.path)}
+          />
+        ) : (
+          <Box
+            pt="2rem"
+            pb="2rem"
+            bg="white"
+            px="1rem"
+            rounded=".625rem"
+            shadow="sm"
+            borderWidth="1px"
+            borderColor="gray.75"
           >
-            <CustomSelect
-              placeholder="All Status"
-              options={STATUS_OPTIONS}
-              value={filters.status ? [filters.status] : undefined}
-              onChange={(opt: { value: string[] }) => {
-                setFilters({ status: opt?.value?.[0] ?? "", page: 1 });
-              }}
-              rootProps={{ size: "sm" }}
-              controlProps={{ w: "140px" }}
-            />
+            <Flex
+              justifyContent="flex-start"
+              alignItems="center"
+              mb="1.5rem"
+              gap="3"
+              direction={{ base: "column", md: "row" }}
+            >
+              <CustomSelect
+                placeholder="All Status"
+                options={STATUS_OPTIONS}
+                value={filters.status ? [filters.status] : undefined}
+                onChange={(opt: { value: string[] }) => {
+                  setFilters({ status: opt?.value?.[0] ?? "", page: 1 });
+                }}
+                rootProps={{ size: "sm" }}
+                controlProps={{ w: "140px" }}
+              />
 
-            <SearchInput
-              placeholder="Search by name, phone or plate number"
-              value={searchInput}
-              onChange={setSearchInput}
-              onSearch={(val) => setFilters({ search: val, page: 1 })}
-              debounceMs={400}
-              loading={isLoading}
-              width={{ base: "100%", md: "21rem" }}
-            />
-          </Flex>
+              <SearchInput
+                maxLength={MAX_LENGTH.search}
+                placeholder="Search by name, phone or plate number"
+                value={searchInput}
+                onChange={setSearchInput}
+                onSearch={(val) => setFilters({ search: val, page: 1 })}
+                debounceMs={400}
+                loading={isLoading}
+                width={{ base: "100%", md: "21rem" }}
+              />
+            </Flex>
 
-          <Box overflowX="auto" minW={0}>
-            <CustomTable
-              data={customers || []}
-              columns={columns}
-              loading={isLoading}
-              enableActions
-              actions={tableActions}
-              onRowClick={(row) =>
-                navigate(
-                  RouteConstants.customers.detail.generate({
-                    id: row.original.id,
-                  }),
-                )
-              }
-              tableScrollAreaProps={{ maxW: { base: "xl", lg: "7xl" } }}
-              pagination={{
-                pageIndex: filters.page - 1,
-                pageSize: filters.limit,
-              }}
-              setPagination={({ pageIndex }) =>
-                setFilters({ page: pageIndex + 1 })
-              }
-              pageCount={meta?.totalPages ?? 1}
-              totalItems={meta?.total}
-              hasNextPage={filters.page < (meta?.totalPages ?? 1)}
-              hasPrevPage={filters.page > 1}
-            />
+            <Box overflowX="auto" minW={0}>
+              <CustomTable
+                data={customers || []}
+                columns={columns}
+                loading={isLoading}
+                enableActions
+                actions={tableActions}
+                onRowClick={(row) =>
+                  navigate(
+                    RouteConstants.customers.detail.generate({
+                      id: row.original.id,
+                    }),
+                  )
+                }
+                tableScrollAreaProps={{ maxW: { base: "xl", lg: "7xl" } }}
+                pagination={{
+                  pageIndex: filters.page - 1,
+                  pageSize: filters.limit,
+                }}
+                setPagination={({ pageIndex }) =>
+                  setFilters({ page: pageIndex + 1 })
+                }
+                pageCount={meta?.totalPages ?? 1}
+                totalItems={meta?.total}
+                hasNextPage={filters.page < (meta?.totalPages ?? 1)}
+                hasPrevPage={filters.page > 1}
+              />
+            </Box>
           </Box>
-        </Box>
+        )}
       </Stack>
 
       {editCustomer && (

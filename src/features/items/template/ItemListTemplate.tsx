@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CustomTable, type TableAction } from "@/components/table";
 import { SearchInput } from "@/components/input/SearchInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { PageHeader } from "@/components/common/PageHeader";
 import { ExportMenu } from "@/features/exports/components";
 import { RouteConstants } from "@/shared/constants/routes";
@@ -267,6 +268,7 @@ export function ItemListTemplate() {
             />
 
             <SearchInput
+              maxLength={MAX_LENGTH.search}
               placeholder="Search by name"
               value={searchInput}
               onChange={setSearchInput}

@@ -1,6 +1,7 @@
 import { Box, Flex } from "@chakra-ui/react";
 import { CustomSelect } from "@/components/input/CustomSelect";
 import { SearchInput } from "@/components/input/SearchInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { JOB_CARD_STATUS_OPTIONS } from "@/shared/interface/job-card";
 import { technicianFullName } from "@/shared/interface/technician";
 import { useGetTechniciansQuery } from "@/features/technicians/api/query";
@@ -72,6 +73,7 @@ export function JobCardFilters({
 
       <SearchInput
         placeholder="Search by job #, customer, plate no. or complaint"
+        maxLength={MAX_LENGTH.search}
         value={searchInput}
         onChange={onSearchInputChange}
         onSearch={onSearchCommit}

@@ -1,4 +1,4 @@
-import { useQuery, useMutation } from "@/lib/react-query";
+import { useQuery, useMutation, type QueryConfigType } from "@/lib/react-query";
 import {
   getPayments,
   getPaymentById,
@@ -21,10 +21,14 @@ const KEYS = {
   detail: (id: string) => [customQueryKey.payments.all, "detail", id] as const,
 };
 
-export const useGetPaymentsQuery = (filter?: IGetPaymentsReceivedFilter) =>
+export const useGetPaymentsQuery = (
+  filter?: IGetPaymentsReceivedFilter,
+  config?: QueryConfigType<typeof getPayments>,
+) =>
   useQuery({
     queryKey: KEYS.list(filter),
     queryFn: () => getPayments(filter),
+    ...config,
   });
 
 export const useGetPaymentByIdQuery = (id: string) =>

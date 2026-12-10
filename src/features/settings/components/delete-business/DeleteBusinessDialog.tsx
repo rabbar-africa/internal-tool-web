@@ -16,6 +16,7 @@ import { CustomTextArea } from "@/components/input/CustomTextArea";
 import { toaster } from "@/components/ui";
 import { ExportDataButton } from "@/features/exports/components";
 import type { BusinessDeletionCode } from "@/shared/interface/settings";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import {
   useRequestBusinessDeletionCodeMutation,
   useScheduleBusinessDeletionMutation,
@@ -199,9 +200,10 @@ export function DeleteBusinessDialog({
                   <CustomTextArea
                     label="Why are you leaving? (optional)"
                     rows={2}
+                    maxLength={MAX_LENGTH.reason}
                     value={reason}
                     onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                      setReason(e.target.value.slice(0, 500))
+                      setReason(e.target.value.slice(0, MAX_LENGTH.reason))
                     }
                   />
                 </Stack>

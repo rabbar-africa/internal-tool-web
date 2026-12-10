@@ -11,6 +11,7 @@ import {
 import { CustomInput } from "@/components/input/CustomInput";
 import { CustomSelect } from "@/components/input/CustomSelect";
 import { isValidEmail } from "@/utils/validations";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import type { IRole } from "@/shared/interface/user";
 import {
   useCreateUserInviteMutation,
@@ -37,6 +38,8 @@ export function InviteMemberModal({
   /** Returns the problem with the current email, or null when it's usable. */
   const emailProblem = () => {
     if (!email.trim()) return "Email is required";
+    if (email.trim().length > MAX_LENGTH.email)
+      return TOO_LONG({ max: MAX_LENGTH.email });
     if (!isValidEmail(email)) return "Enter a valid email address";
     return null;
   };
@@ -100,6 +103,7 @@ export function InviteMemberModal({
                   required
                   type="email"
                   placeholder="name@company.com"
+                  maxLength={MAX_LENGTH.email}
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);

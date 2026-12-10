@@ -11,11 +11,13 @@ import {
 } from "@chakra-ui/react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { CustomInput } from "@/components/input/CustomInput";
 import { CustomSelect } from "@/components/input/CustomSelect";
 import type { CustomerType } from "@/shared/interface/customer";
 import { phoneField } from "@/utils/phone";
 import { dobField, todayIso } from "@/utils/date-of-birth";
+import { NameChangeNote } from "./NameChangeNote";
 
 export interface CustomerFormValues {
   firstName: string;
@@ -52,20 +54,23 @@ export const DEFAULT_CUSTOMER_FORM_VALUES: CustomerFormValues = {
 };
 
 const validationSchema = Yup.object({
-  firstName: Yup.string().required("First name is required"),
-  lastName: Yup.string().required("Last name is required"),
+  firstName: Yup.string()
+    .required("First name is required")
+    .max(MAX_LENGTH.personName, TOO_LONG),
+  lastName: Yup.string()
+    .required("Last name is required")
+    .max(MAX_LENGTH.personName, TOO_LONG),
   displayName: Yup.string().required("Display name is required"),
-  email: Yup.string().email("Invalid email"),
-  taxId: Yup.string().matches(
-    /^[A-Za-z0-9\s-]*$/,
-    "Only letters, digits and dashes",
-  ),
+  email: Yup.string().email("Invalid email").max(MAX_LENGTH.email, TOO_LONG),
+  taxId: Yup.string()
+    .matches(/^[A-Za-z0-9\s-]*$/, "Only letters, digits and dashes")
+    .max(MAX_LENGTH.taxId, TOO_LONG),
   type: Yup.string().required("Customer type is required"),
   stage: Yup.string().required("Stage is required"),
-  address: Yup.string(),
-  city: Yup.string(),
-  state: Yup.string(),
-  country: Yup.string(),
+  address: Yup.string().max(MAX_LENGTH.address, TOO_LONG),
+  city: Yup.string().max(MAX_LENGTH.place, TOO_LONG),
+  state: Yup.string().max(MAX_LENGTH.place, TOO_LONG),
+  country: Yup.string().max(MAX_LENGTH.place, TOO_LONG),
 });
 
 const TYPE_OPTIONS: { label: string; value: CustomerType }[] = [
@@ -135,7 +140,7 @@ export function CustomerForm({
     enableReinitialize: true,
     initialValues,
     validationSchema: validationSchema.shape({
-      phone: phoneField(initialValues.phone),
+      phone: phoneField(initialValues.phone).max(MAX_LENGTH.phone, TOO_LONG),
       dob: dobField(initialValues.dob),
     }),
     onSubmit,
@@ -203,6 +208,7 @@ export function CustomerForm({
                   label="First Name"
                   required
                   name="firstName"
+                  maxLength={MAX_LENGTH.personName}
                   value={values.firstName}
                   onChange={handleFirstNameChange}
                   onBlur={handleBlur}
@@ -217,6 +223,7 @@ export function CustomerForm({
                   label="Last Name"
                   required
                   name="lastName"
+                  maxLength={MAX_LENGTH.personName}
                   value={values.lastName}
                   onChange={handleLastNameChange}
                   onBlur={handleBlur}
@@ -250,6 +257,10 @@ export function CustomerForm({
                 }
               />
 
+              {isEdit && (
+                <NameChangeNote initial={initialValues} current={values} />
+              )}
+
               <Grid templateColumns={{ base: "1fr", sm: "1fr 1fr" }} gap="4">
                 <CustomSelect
                   label="Customer Type"
@@ -282,6 +293,7 @@ export function CustomerForm({
                   label="Email Address"
                   type="email"
                   name="email"
+                  maxLength={MAX_LENGTH.email}
                   value={values.email}
                   onChange={handleChange}
                   onBlur={handleBlur}
@@ -293,6 +305,7 @@ export function CustomerForm({
                 <CustomInput
                   label="Phone Number"
                   name="phone"
+                  maxLength={MAX_LENGTH.phone}
                   value={values.phone}
                   onChange={handleChange}
                   onBlur={handleBlur}
@@ -317,6 +330,7 @@ export function CustomerForm({
                 <CustomInput
                   label="TIN (optional)"
                   name="taxId"
+                  maxLength={MAX_LENGTH.taxId}
                   value={values.taxId}
                   onChange={handleChange}
                   onBlur={handleBlur}
@@ -342,6 +356,12 @@ export function CustomerForm({
                 <CustomInput
                   label="Street Address"
                   name="address"
+                  maxLength={MAX_LENGTH.address}
+                  error={
+                    touched.address && errors.address
+                      ? errors.address
+                      : undefined
+                  }
                   value={values.address}
                   onChange={handleChange}
                   onBlur={handleBlur}
@@ -351,6 +371,8 @@ export function CustomerForm({
               <CustomInput
                 label="City"
                 name="city"
+                maxLength={MAX_LENGTH.place}
+                error={touched.city && errors.city ? errors.city : undefined}
                 value={values.city}
                 onChange={handleChange}
                 onBlur={handleBlur}
@@ -359,6 +381,8 @@ export function CustomerForm({
               <CustomInput
                 label="State"
                 name="state"
+                maxLength={MAX_LENGTH.place}
+                error={touched.state && errors.state ? errors.state : undefined}
                 value={values.state}
                 onChange={handleChange}
                 onBlur={handleBlur}
@@ -367,6 +391,7 @@ export function CustomerForm({
               <CustomInput
                 label="Country"
                 name="country"
+                maxLength={MAX_LENGTH.place}
                 value={values.country}
                 onChange={handleChange}
                 onBlur={handleBlur}

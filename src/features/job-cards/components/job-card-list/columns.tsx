@@ -11,6 +11,8 @@ import {
   type JobCard,
   type JobCardPriority,
   type JobCardStatus,
+  jobCardCustomerName,
+  jobCardCustomerPhone,
 } from "@/shared/interface/job-card";
 import { technicianFullName } from "@/shared/interface/technician";
 import { formatCurrency } from "@/utils/calculations";
@@ -77,11 +79,11 @@ export const jobCardColumns: ColumnDef<JobCard>[] = [
     cell: ({ row }) => (
       <Stack gap="0">
         <Text textStyle="small-regular" color="gray.500" fontWeight="500">
-          {row.original.customerName || "—"}
+          {jobCardCustomerName(row.original) || "—"}
         </Text>
-        {row.original.customerPhone && (
+        {jobCardCustomerPhone(row.original) && (
           <Text fontSize="12px" color="gray.300">
-            {row.original.customerPhone}
+            {jobCardCustomerPhone(row.original)}
           </Text>
         )}
       </Stack>
@@ -140,8 +142,8 @@ export const JOB_CARD_CSV_HEADERS = {
 
 export const toCsvRow = (jobCard: JobCard) => ({
   jobNumber: jobCard.jobNumber,
-  customerName: jobCard.customerName ?? "",
-  customerPhone: jobCard.customerPhone ?? "",
+  customerName: jobCardCustomerName(jobCard),
+  customerPhone: jobCardCustomerPhone(jobCard),
   vehicle: jobCardVehicleLabel(jobCard),
   status: JOB_CARD_STATUS_LABELS[jobCard.status] ?? jobCard.status,
   priority: JOB_CARD_PRIORITY_LABELS[jobCard.priority] ?? jobCard.priority,

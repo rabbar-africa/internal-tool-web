@@ -6,6 +6,7 @@ import type {
   CompleteReminderPayload,
   Reminder,
 } from "@/shared/interface/reminder";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 
 interface CompleteReminderDialogProps {
   reminder: Reminder | null;
@@ -40,7 +41,13 @@ export function CompleteReminderDialog({
 
   const recurring = isRecurring(reminder);
 
+  const notesError =
+    notes.trim().length > MAX_LENGTH.reason
+      ? TOO_LONG({ max: MAX_LENGTH.reason })
+      : undefined;
+
   const handleConfirm = () => {
+    if (notesError) return;
     onConfirm({
       completedDate: completedDate || undefined,
       nextDueDate: nextDueDate || undefined,
@@ -109,6 +116,8 @@ export function CompleteReminderDialog({
                     setNotes(e.target.value)
                   }
                   placeholder="e.g. Oil + filter replaced"
+                  maxLength={MAX_LENGTH.reason}
+                  error={notesError}
                 />
               </Stack>
             </Dialog.Body>

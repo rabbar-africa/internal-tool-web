@@ -10,6 +10,7 @@ import type {
   ItemType,
 } from "@/shared/interface/item";
 import { useCreateItemMutation } from "@/features/items/api/query";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 
 interface AddNewItemModalProps {
   open: boolean;
@@ -18,8 +19,10 @@ interface AddNewItemModalProps {
 }
 
 const validationSchema = Yup.object({
-  name: Yup.string().required("Item name is required"),
-  description: Yup.string(),
+  name: Yup.string()
+    .required("Item name is required")
+    .max(MAX_LENGTH.itemName, TOO_LONG),
+  description: Yup.string().max(MAX_LENGTH.description, TOO_LONG),
   type: Yup.string().required("Type is required"),
   unit: Yup.string().required("Unit is required"),
   unitPrice: Yup.string().required("Unit price is required"),
@@ -130,6 +133,7 @@ export function AddNewItemModal({
                     placeholder="e.g. Engine Oil Change"
                     required
                     name="name"
+                    maxLength={MAX_LENGTH.itemName}
                     value={formik.values.name}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
@@ -143,6 +147,7 @@ export function AddNewItemModal({
                     label="Description"
                     placeholder="Brief description of this item or service"
                     name="description"
+                    maxLength={MAX_LENGTH.description}
                     value={formik.values.description}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}

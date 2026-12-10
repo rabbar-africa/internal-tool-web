@@ -11,6 +11,7 @@ import type {
   UpdateStockIssuePayload,
 } from "@/shared/interface/inventory";
 import { todayIso } from "@/utils/date-of-birth";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import {
   useCreateStockReturnMutation,
   useUpdateStockIssueMutation,
@@ -49,8 +50,13 @@ export function ReturnStockModal({
 
   if (!issue) return null;
   const left = issue.netQuantity;
+  const noteError =
+    note.trim().length > MAX_LENGTH.reason
+      ? TOO_LONG({ max: MAX_LENGTH.reason })
+      : undefined;
 
   const save = async () => {
+    if (noteError) return;
     const n = Number(quantity);
     if (!(n > 0)) return setError("Enter how many came back");
     if (n > left) return setError(`At most ${formatQty(left)} can come back`);
@@ -106,7 +112,8 @@ export function ReturnStockModal({
           setNote(e.target.value)
         }
         placeholder="e.g. Wrong size"
-        inputProps={{ maxLength: 500 }}
+        maxLength={MAX_LENGTH.reason}
+        error={noteError}
       />
     </StockModal>
   );
@@ -164,8 +171,13 @@ export function EditIssueModal({
   ];
 
   if (!issue) return null;
+  const noteError =
+    note.trim().length > MAX_LENGTH.reason
+      ? TOO_LONG({ max: MAX_LENGTH.reason })
+      : undefined;
 
   const save = async () => {
+    if (noteError) return;
     const payload: UpdateStockIssuePayload = {};
     const n = Number(quantity);
     if (n > 0 && n !== issue.quantity) payload.quantity = n;
@@ -242,7 +254,8 @@ export function EditIssueModal({
         onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
           setNote(e.target.value)
         }
-        inputProps={{ maxLength: 500 }}
+        maxLength={MAX_LENGTH.reason}
+        error={noteError}
       />
       {issue.destination === "SHOP" && (
         <Text fontSize="12px" color="gray.300">

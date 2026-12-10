@@ -2,6 +2,7 @@ import { todayIso } from "@/utils/date-of-birth";
 import { Grid, Stack } from "@chakra-ui/react";
 import type { FormikProps } from "formik";
 import { CustomInput } from "@/components/input/CustomInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { CustomSelect } from "@/components/input/CustomSelect";
 import { SearchCombobox } from "@/components/input/SearchCombobox";
 import { SectionCard } from "./SectionCard";
@@ -64,7 +65,9 @@ export function PaymentFormHeader({
             name="referenceNumber"
             placeholder="e.g. TXN-123456"
             value={values.referenceNumber}
+            maxLength={MAX_LENGTH.reference}
             onChange={formik.handleChange}
+            error={errors.referenceNumber}
           />
           <CustomInput
             label="Payment Date"

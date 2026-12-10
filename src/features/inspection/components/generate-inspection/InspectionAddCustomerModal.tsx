@@ -6,6 +6,7 @@ import { Button, Dialog, Flex, Grid, Portal, Stack } from "@chakra-ui/react";
 import { CustomInput } from "@/components/input/CustomInput";
 import { useCreateCustomerMutation } from "@/features/customers/api/query";
 import type { ICustomer } from "@/shared/interface/customer";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 
 interface InspectionAddCustomerModalProps {
   open: boolean;
@@ -14,10 +15,14 @@ interface InspectionAddCustomerModalProps {
 }
 
 const validationSchema = Yup.object({
-  firstName: Yup.string().required("First name is required"),
-  lastName: Yup.string().required("Last name is required"),
-  phone: Yup.string(),
-  email: Yup.string().email("Invalid email"),
+  firstName: Yup.string()
+    .required("First name is required")
+    .max(MAX_LENGTH.personName, TOO_LONG),
+  lastName: Yup.string()
+    .required("Last name is required")
+    .max(MAX_LENGTH.personName, TOO_LONG),
+  phone: Yup.string().max(MAX_LENGTH.phone, TOO_LONG),
+  email: Yup.string().email("Invalid email").max(MAX_LENGTH.email, TOO_LONG),
 });
 
 export function InspectionAddCustomerModal({
@@ -90,6 +95,7 @@ export function InspectionAddCustomerModal({
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       placeholder="e.g. Emeka"
+                      maxLength={MAX_LENGTH.personName}
                       error={
                         formik.touched.firstName && formik.errors.firstName
                           ? formik.errors.firstName
@@ -104,6 +110,7 @@ export function InspectionAddCustomerModal({
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       placeholder="e.g. Okafor"
+                      maxLength={MAX_LENGTH.personName}
                       error={
                         formik.touched.lastName && formik.errors.lastName
                           ? formik.errors.lastName
@@ -119,6 +126,12 @@ export function InspectionAddCustomerModal({
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     placeholder="e.g. +234 801 234 5678"
+                    maxLength={MAX_LENGTH.phone}
+                    error={
+                      formik.touched.phone && formik.errors.phone
+                        ? formik.errors.phone
+                        : undefined
+                    }
                   />
 
                   <CustomInput
@@ -129,6 +142,7 @@ export function InspectionAddCustomerModal({
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     placeholder="e.g. emeka@example.com"
+                    maxLength={MAX_LENGTH.email}
                     error={
                       formik.touched.email && formik.errors.email
                         ? formik.errors.email

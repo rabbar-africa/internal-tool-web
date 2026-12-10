@@ -27,6 +27,7 @@ import type {
 } from "./inspection-form.types";
 import { answersFromChecklists, answersToEntries } from "../../util/inspection";
 import { formatPhoneDisplay } from "@/shared/constants/whatsapp";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 
 const EMPTY_FINDING: Finding = { component: "", observation: "", status: "" };
 
@@ -48,10 +49,31 @@ const initialValues: InspectionFormValues = {
 };
 
 const findingSchema = Yup.object().shape({
-  component: Yup.string().required("Component is required"),
-  status: Yup.string().required("Status is required"),
-  observation: Yup.string(),
+  component: Yup.string()
+    .required("Component is required")
+    .max(MAX_LENGTH.itemName, TOO_LONG),
+  status: Yup.string()
+    .required("Status is required")
+    .max(MAX_LENGTH.label, TOO_LONG),
+  observation: Yup.string().max(MAX_LENGTH.description, TOO_LONG),
 });
+
+// Drafted by AI, then edited: a draft can come back longer than the limits.
+const advisorySchema = Yup.object({
+  verdict: Yup.object({
+    headline: Yup.string().max(MAX_LENGTH.title, TOO_LONG),
+    summary: Yup.string().max(MAX_LENGTH.description, TOO_LONG),
+  }),
+  findings: Yup.array().of(
+    Yup.object({
+      title: Yup.string().max(MAX_LENGTH.title, TOO_LONG),
+      observation: Yup.string().max(MAX_LENGTH.description, TOO_LONG),
+      danger: Yup.string().max(MAX_LENGTH.description, TOO_LONG),
+    }),
+  ),
+})
+  .nullable()
+  .default(null);
 
 // Older inspections may predate the customer link, so the customer selection
 // can't be re-validated on edit — only on create.
@@ -61,12 +83,13 @@ const buildValidationSchema = (isEdit: boolean) =>
       ? Yup.string()
       : Yup.string().required("Please select a customer"),
     vehicleId: Yup.string().required("Please select a vehicle"),
-    technicianName: Yup.string(),
+    technicianName: Yup.string().max(MAX_LENGTH.name, TOO_LONG),
     inspectionDate: Yup.string().required("Inspection date is required"),
     findings: Yup.array()
       .of(findingSchema)
       .min(1, "At least one finding is required"),
     additionalNotes: Yup.string(),
+    advisory: advisorySchema,
   });
 
 export interface UseInspectionFormOptions {

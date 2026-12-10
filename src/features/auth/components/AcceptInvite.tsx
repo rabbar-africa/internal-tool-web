@@ -7,17 +7,25 @@ import { Head } from "@/components/seo/head";
 import { CustomInput } from "@/components/input";
 import { EyeIcon, EyeOff, Lock, Mail, User } from "@/assets/custom";
 import { RouteConstants } from "@/shared/constants/routes";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { getErrorMessage } from "@/utils/handle-error";
 import { getToken } from "@/utils/persistToken";
 import { endThisSession } from "@/utils/session";
 import { useAcceptInviteMutation, useValidateInviteQuery } from "../api";
 
 const acceptSchema = Yup.object({
-  firstName: Yup.string().trim().required("First name is required"),
-  lastName: Yup.string().trim().required("Last name is required"),
-  phoneNumber: Yup.string().trim(),
+  firstName: Yup.string()
+    .trim()
+    .required("First name is required")
+    .max(MAX_LENGTH.personName, TOO_LONG),
+  lastName: Yup.string()
+    .trim()
+    .required("Last name is required")
+    .max(MAX_LENGTH.personName, TOO_LONG),
+  phoneNumber: Yup.string().trim().max(MAX_LENGTH.phone, TOO_LONG),
   password: Yup.string()
     .min(8, "Password must be at least 8 characters")
+    .max(MAX_LENGTH.password, TOO_LONG)
     .required("Password is required"),
   confirmPassword: Yup.string()
     .oneOf([Yup.ref("password")], "Passwords do not match")
@@ -270,6 +278,7 @@ export function AcceptInvite() {
             <CustomInput
               label="First name"
               placeholder="Enter your first name"
+              maxLength={MAX_LENGTH.personName}
               required
               disabled={isSubmitting}
               error={
@@ -288,6 +297,7 @@ export function AcceptInvite() {
             <CustomInput
               label="Last name"
               placeholder="Enter your last name"
+              maxLength={MAX_LENGTH.personName}
               required
               disabled={isSubmitting}
               error={
@@ -318,6 +328,7 @@ export function AcceptInvite() {
           <CustomInput
             label="Phone number"
             placeholder="Optional"
+            maxLength={MAX_LENGTH.phone}
             disabled={isSubmitting}
             error={
               formik.touched.phoneNumber ? formik.errors.phoneNumber : undefined
@@ -335,6 +346,7 @@ export function AcceptInvite() {
           <CustomInput
             label="Password"
             placeholder="At least 8 characters"
+            maxLength={MAX_LENGTH.password}
             type={showPassword ? "text" : "password"}
             required
             disabled={isSubmitting}
@@ -362,6 +374,7 @@ export function AcceptInvite() {
           <CustomInput
             label="Confirm password"
             placeholder="Re-enter your password"
+            maxLength={MAX_LENGTH.password}
             type={showPassword ? "text" : "password"}
             required
             disabled={isSubmitting}

@@ -5,6 +5,7 @@ import { Button, Dialog, Flex, Grid, Portal, Stack } from "@chakra-ui/react";
 import { CustomInput } from "@/components/input/CustomInput";
 import { CustomSwitch } from "@/components/input/CustomSwitch";
 import type { Technician } from "@/shared/interface/technician";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import {
   useCreateTechnicianMutation,
   useUpdateTechnicianMutation,
@@ -18,11 +19,15 @@ interface TechnicianFormModalProps {
 }
 
 const validationSchema = Yup.object({
-  firstName: Yup.string().required("First name is required"),
-  lastName: Yup.string(),
-  phone: Yup.string(),
-  email: Yup.string().email("Enter a valid email"),
-  specialty: Yup.string(),
+  firstName: Yup.string()
+    .required("First name is required")
+    .max(MAX_LENGTH.personName, TOO_LONG),
+  lastName: Yup.string().max(MAX_LENGTH.personName, TOO_LONG),
+  phone: Yup.string().max(MAX_LENGTH.phone, TOO_LONG),
+  email: Yup.string()
+    .email("Enter a valid email")
+    .max(MAX_LENGTH.email, TOO_LONG),
+  specialty: Yup.string().max(MAX_LENGTH.label, TOO_LONG),
 });
 
 export function TechnicianFormModal({
@@ -104,6 +109,7 @@ export function TechnicianFormModal({
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       placeholder="e.g. Musa"
+                      maxLength={MAX_LENGTH.personName}
                       error={
                         formik.touched.firstName && formik.errors.firstName
                           ? formik.errors.firstName
@@ -117,6 +123,12 @@ export function TechnicianFormModal({
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       placeholder="e.g. Ibrahim"
+                      maxLength={MAX_LENGTH.personName}
+                      error={
+                        formik.touched.lastName && formik.errors.lastName
+                          ? formik.errors.lastName
+                          : undefined
+                      }
                     />
                   </Grid>
 
@@ -128,6 +140,12 @@ export function TechnicianFormModal({
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       placeholder="e.g. 0803 123 4567"
+                      maxLength={MAX_LENGTH.phone}
+                      error={
+                        formik.touched.phone && formik.errors.phone
+                          ? formik.errors.phone
+                          : undefined
+                      }
                     />
                     <CustomInput
                       label="Email"
@@ -136,6 +154,7 @@ export function TechnicianFormModal({
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       placeholder="e.g. musa@workshop.com"
+                      maxLength={MAX_LENGTH.email}
                       error={
                         formik.touched.email && formik.errors.email
                           ? formik.errors.email
@@ -151,6 +170,12 @@ export function TechnicianFormModal({
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     placeholder="e.g. Engine, Electrical, Bodywork"
+                    maxLength={MAX_LENGTH.label}
+                    error={
+                      formik.touched.specialty && formik.errors.specialty
+                        ? formik.errors.specialty
+                        : undefined
+                    }
                   />
 
                   <CustomSwitch

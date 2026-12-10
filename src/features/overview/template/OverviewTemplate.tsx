@@ -16,6 +16,7 @@ import {
   DEFAULT_PRESET,
   getPresetFilter,
 } from "@/features/overview/components/dashboard/DashboardFilters";
+import { GettingStartedCard } from "@/features/overview/components/getting-started/GettingStartedCard";
 import { UpcomingRemindersPanel } from "@/features/reminders/components/UpcomingRemindersPanel";
 import { REMINDER_TYPES } from "@/shared/interface/reminder";
 import { useGetCurrentUserQuery } from "@/features/auth/api";
@@ -117,6 +118,8 @@ export function OverviewTemplate() {
         subtitle={formatPeriod(orgName, data?.period?.from, data?.period?.to)}
         action={<DashboardFilters onChange={setFilter} />}
       />
+
+      <GettingStartedCard />
 
       {isError ? (
         <Center

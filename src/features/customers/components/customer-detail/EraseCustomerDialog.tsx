@@ -12,6 +12,7 @@ import {
 } from "@chakra-ui/react";
 import { CustomInput } from "@/components/input/CustomInput";
 import { CustomTextArea } from "@/components/input/CustomTextArea";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { toaster } from "@/components/ui";
 import { sameName } from "@/utils/string-formatter";
 import type { CustomerEraseImpact } from "@/shared/interface/customer";
@@ -234,8 +235,11 @@ export function EraseCustomerDialog({
                     placeholder="e.g. Asked by phone"
                     rows={2}
                     value={reason}
+                    maxLength={MAX_LENGTH.erasureReason}
                     onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                      setReason(e.target.value.slice(0, 500))
+                      setReason(
+                        e.target.value.slice(0, MAX_LENGTH.erasureReason),
+                      )
                     }
                   />
                 </Stack>

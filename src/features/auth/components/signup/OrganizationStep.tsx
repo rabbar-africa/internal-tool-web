@@ -25,6 +25,7 @@ import { useUploadOrganizationLogo } from "@/features/settings/api";
 import type { RegisterPayload } from "../../api/types";
 import { getErrorMessage } from "@/utils/handle-error";
 import { RouteConstants } from "@/shared/constants/routes";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { signupError } from "../../utils/signup-errors";
 
 // const CURRENCY_OPTIONS = [
@@ -37,20 +38,32 @@ import { signupError } from "../../utils/signup-errors";
 // ];
 
 const validationSchema = Yup.object({
-  name: Yup.string().trim().required("Company name is required"),
+  name: Yup.string()
+    .trim()
+    .required("Company name is required")
+    .max(MAX_LENGTH.name, TOO_LONG),
   email: Yup.string()
     .trim()
     .email("Enter a valid email")
-    .required("Email is required"),
-  phone: Yup.string().trim().required("Phone is required"),
-  ownerFirstName: Yup.string().trim().required("First name is required"),
-  ownerLastName: Yup.string().trim().required("Last name is required"),
+    .required("Email is required")
+    .max(MAX_LENGTH.email, TOO_LONG),
+  phone: Yup.string()
+    .trim()
+    .required("Phone is required")
+    .max(MAX_LENGTH.phone, TOO_LONG),
+  ownerFirstName: Yup.string()
+    .trim()
+    .required("First name is required")
+    .max(MAX_LENGTH.personName, TOO_LONG),
+  ownerLastName: Yup.string()
+    .trim()
+    .required("Last name is required")
+    .max(MAX_LENGTH.personName, TOO_LONG),
   ownerPassword: Yup.string()
     .min(8, "At least 8 characters")
+    .max(MAX_LENGTH.password, TOO_LONG)
     .required("Password is required"),
-  promoCode: Yup.string()
-    .trim()
-    .max(32, "Promo codes are at most 32 characters"),
+  promoCode: Yup.string().trim().max(MAX_LENGTH.promoCode, TOO_LONG),
   acceptTerms: Yup.boolean().oneOf(
     [true],
     "Please accept the Terms, Privacy Policy and Data Processing Terms to continue",
@@ -192,6 +205,7 @@ export function OrganizationStep({ onCompleted }: OrganizationStepProps) {
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               placeholder="e.g. Rabbar Africa"
+              maxLength={MAX_LENGTH.name}
               error={
                 formik.touched.name && formik.errors.name
                   ? formik.errors.name
@@ -209,6 +223,7 @@ export function OrganizationStep({ onCompleted }: OrganizationStepProps) {
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               placeholder="you@example.com"
+              maxLength={MAX_LENGTH.email}
               error={
                 formik.touched.email && formik.errors.email
                   ? formik.errors.email
@@ -224,6 +239,7 @@ export function OrganizationStep({ onCompleted }: OrganizationStepProps) {
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               placeholder="+234 800 000 0000"
+              maxLength={MAX_LENGTH.phone}
               error={
                 formik.touched.phone && formik.errors.phone
                   ? formik.errors.phone
@@ -367,6 +383,7 @@ export function OrganizationStep({ onCompleted }: OrganizationStepProps) {
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder="e.g. Emeka"
+                maxLength={MAX_LENGTH.personName}
                 error={
                   formik.touched.ownerFirstName && formik.errors.ownerFirstName
                     ? formik.errors.ownerFirstName
@@ -381,6 +398,7 @@ export function OrganizationStep({ onCompleted }: OrganizationStepProps) {
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder="e.g. Okafor"
+                maxLength={MAX_LENGTH.personName}
                 error={
                   formik.touched.ownerLastName && formik.errors.ownerLastName
                     ? formik.errors.ownerLastName
@@ -401,6 +419,7 @@ export function OrganizationStep({ onCompleted }: OrganizationStepProps) {
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               placeholder="At least 8 characters"
+              maxLength={MAX_LENGTH.password}
               error={
                 formik.touched.ownerPassword && formik.errors.ownerPassword
                   ? formik.errors.ownerPassword
@@ -430,6 +449,7 @@ export function OrganizationStep({ onCompleted }: OrganizationStepProps) {
               }
               onBlur={formik.handleBlur}
               placeholder="e.g. WELCOME3"
+              maxLength={MAX_LENGTH.promoCode}
               helperText="Leave this empty if you don't have one."
               error={
                 formik.touched.promoCode && formik.errors.promoCode
@@ -437,7 +457,6 @@ export function OrganizationStep({ onCompleted }: OrganizationStepProps) {
                   : undefined
               }
               inputProps={{
-                maxLength: 32,
                 autoComplete: "off",
                 autoCapitalize: "characters",
               }}

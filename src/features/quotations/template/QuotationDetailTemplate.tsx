@@ -10,6 +10,7 @@ import {
   Textarea,
 } from "@chakra-ui/react";
 import ConsentDialog from "@/components/common/ConsentDialog";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { QuotationDetailHeader } from "../components/quotation-detail/QuotationDetailHeader";
 import { QuotationDocument } from "../components/quotation-detail/QuotationDocument";
 import { ConvertQuotationDialog } from "../components/quotation-detail/ConvertQuotationDialog";
@@ -127,6 +128,7 @@ export function QuotationDetailTemplate() {
             fontSize="16px"
             placeholder="e.g. Found a cheaper price elsewhere"
             value={declineReason}
+            maxLength={MAX_LENGTH.reason}
             onChange={(e) => setDeclineReason(e.target.value)}
           />
         </Box>

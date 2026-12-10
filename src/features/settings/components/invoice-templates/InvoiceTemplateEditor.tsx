@@ -26,6 +26,7 @@ import {
   type InvoiceDesign,
 } from "@/features/invoices/utils/invoice-design";
 import { RouteConstants } from "@/shared/constants/routes";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { SettingsSubPage } from "../SettingsSubPage";
 import {
   useCreateInvoiceTemplate,
@@ -79,7 +80,7 @@ const validationSchema = Yup.object({
   name: Yup.string()
     .trim()
     .required("Give this template a name")
-    .max(60, "Keep the name under 60 characters"),
+    .max(MAX_LENGTH.label, TOO_LONG),
   design: Yup.object({
     style: Yup.object({
       primaryColor: Yup.string().matches(
@@ -95,7 +96,7 @@ const validationSchema = Yup.object({
           Yup.string()
             .trim()
             .required("Can't be empty")
-            .max(MAX_INVOICE_LABEL_LENGTH, "Too long"),
+            .max(MAX_INVOICE_LABEL_LENGTH, TOO_LONG),
         ]),
       ),
     ),
@@ -235,6 +236,7 @@ export function InvoiceTemplateEditor() {
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder="e.g. Blue branded"
+                maxLength={MAX_LENGTH.label}
                 error={formik.touched.name ? formik.errors.name : undefined}
               />
             </EditorSection>
@@ -330,6 +332,7 @@ export function InvoiceTemplateEditor() {
                     label={label}
                     name={`design.labels.${key}`}
                     value={design.labels[key]}
+                    maxLength={MAX_INVOICE_LABEL_LENGTH}
                     onChange={formik.handleChange}
                     error={designErrors?.labels?.[key]}
                   />

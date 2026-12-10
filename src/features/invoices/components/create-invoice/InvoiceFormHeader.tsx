@@ -3,6 +3,7 @@ import { Box, Flex, Grid, IconButton, Stack, Text } from "@chakra-ui/react";
 import type { FormikProps } from "formik";
 import { CustomSelect } from "@/components/input/CustomSelect";
 import { CustomInput } from "@/components/input/CustomInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import type { CreateInvoiceFormValues } from "@/shared/interface/invoice";
 import {
   CUSTOM_TERMS,
@@ -126,6 +127,7 @@ export function InvoiceFormHeader({
                     placeholder="e.g. RINV-123456"
                     name="invoiceNumber"
                     value={formik.values.invoiceNumber}
+                    maxLength={MAX_LENGTH.documentNumber}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     disabled={isAutoInvoiceNumber}

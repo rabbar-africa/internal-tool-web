@@ -7,6 +7,7 @@ import { DownloadSimple } from "@/assets/custom";
 import { PlusLine } from "@/assets/custom/LineIcons";
 import { exportToCSV } from "@/utils/exportToCSV";
 import { PageHeader } from "@/components/common/PageHeader";
+import { FirstRecordPrompt } from "@/components/common/FirstRecordPrompt";
 import { ExportMenu } from "@/features/exports/components";
 import { RouteConstants } from "@/shared/constants/routes";
 import { useInvoiceList } from "@/features/invoices/components/invoice-list/useInvoiceList";
@@ -52,6 +53,15 @@ export function InvoiceListTemplate() {
   const columns = useInvoiceListColumns();
 
   const selectionCount = selectedInvoices.length;
+  // None at all, not just none matching a search or filter.
+  const nothingYet =
+    !isLoading &&
+    meta?.total === 0 &&
+    filters.page === 1 &&
+    !filters.search &&
+    !filters.status &&
+    !filters.dueDateFrom &&
+    !filters.dueDateTo;
 
   return (
     <>
@@ -80,70 +90,85 @@ export function InvoiceListTemplate() {
 
         <PlanLimitNotice limit="invoices" />
 
-        <InvoiceStatsStrip
-          onShowOverdue={() => setFilters({ status: "OVERDUE", page: 1 })}
-        />
-
-        <Box
-          bg="white"
-          rounded="18px"
-          borderWidth="1px"
-          borderColor={FAINT_EDGE}
-          boxShadow={CARD_SHADOW}
-          overflow="hidden"
-        >
-          <InvoiceFilters
-            searchInput={searchInput}
-            onSearchInputChange={setSearchInput}
-            onSearchCommit={handleSearchCommit}
-            status={filters.status}
-            onStatusChange={(val) => setFilters({ status: val, page: 1 })}
-            dueDateFrom={filters.dueDateFrom}
-            dueDateTo={filters.dueDateTo}
-            onDueDateFromChange={(val) =>
-              setFilters({ dueDateFrom: val, page: 1 })
+        {nothingYet ? (
+          <FirstRecordPrompt
+            title="No invoices yet"
+            description="Bill a customer for a job and see who still owes you. You can add the customer and the items from the invoice itself."
+            actionLabel={
+              isAtLimit("invoices") ? undefined : "Create your first invoice"
             }
-            onDueDateToChange={(val) => setFilters({ dueDateTo: val, page: 1 })}
-            isLoading={isFetching}
+            onAction={() => navigate(RouteConstants.invoices.create.path)}
           />
-
-          <Box overflowX="auto" minW={0}>
-            <CustomTable
-              stickyHeader
-              tableRootProps={{ border: "none" }}
-              tableHeaderProps={{
-                bg: "white",
-                color: "gray.300",
-                fontSize: "12px",
-                fontWeight: "500",
-                py: "3",
-                borderBottom: `1px solid ${FAINT_DIVIDER}`,
-              }}
-              data={invoices}
-              columns={columns}
-              loading={isLoading}
-              enableRowSelection
-              rowSelection={rowSelection}
-              onRowSelectionChange={setRowSelection}
-              getRowId={(row) => row.id}
-              showSelectionSummary={false}
-              enableActions
-              actions={tableActions}
-              onRowClick={(row) => navigateToDetail(row.original)}
-              pagination={{
-                pageIndex: filters.page - 1,
-                pageSize: filters.limit,
-              }}
-              setPagination={({ pageIndex }) =>
-                setFilters({ page: pageIndex + 1 })
-              }
-              pageCount={meta?.totalPages ?? 1}
-              totalItems={meta?.total}
-              hasNextPage={filters.page < (meta?.totalPages ?? 1)}
-              hasPrevPage={filters.page > 1}
+        ) : (
+          <>
+            <InvoiceStatsStrip
+              onShowOverdue={() => setFilters({ status: "OVERDUE", page: 1 })}
             />
-          </Box>
-        </Box>
+
+            <Box
+              bg="white"
+              rounded="18px"
+              borderWidth="1px"
+              borderColor={FAINT_EDGE}
+              boxShadow={CARD_SHADOW}
+              overflow="hidden"
+            >
+              <InvoiceFilters
+                searchInput={searchInput}
+                onSearchInputChange={setSearchInput}
+                onSearchCommit={handleSearchCommit}
+                status={filters.status}
+                onStatusChange={(val) => setFilters({ status: val, page: 1 })}
+                dueDateFrom={filters.dueDateFrom}
+                dueDateTo={filters.dueDateTo}
+                onDueDateFromChange={(val) =>
+                  setFilters({ dueDateFrom: val, page: 1 })
+                }
+                onDueDateToChange={(val) =>
+                  setFilters({ dueDateTo: val, page: 1 })
+                }
+                isLoading={isFetching}
+              />
+
+              <Box overflowX="auto" minW={0}>
+                <CustomTable
+                  stickyHeader
+                  tableRootProps={{ border: "none" }}
+                  tableHeaderProps={{
+                    bg: "white",
+                    color: "gray.300",
+                    fontSize: "12px",
+                    fontWeight: "500",
+                    py: "3",
+                    borderBottom: `1px solid ${FAINT_DIVIDER}`,
+                  }}
+                  data={invoices}
+                  columns={columns}
+                  loading={isLoading}
+                  enableRowSelection
+                  rowSelection={rowSelection}
+                  onRowSelectionChange={setRowSelection}
+                  getRowId={(row) => row.id}
+                  showSelectionSummary={false}
+                  enableActions
+                  actions={tableActions}
+                  onRowClick={(row) => navigateToDetail(row.original)}
+                  pagination={{
+                    pageIndex: filters.page - 1,
+                    pageSize: filters.limit,
+                  }}
+                  setPagination={({ pageIndex }) =>
+                    setFilters({ page: pageIndex + 1 })
+                  }
+                  pageCount={meta?.totalPages ?? 1}
+                  totalItems={meta?.total}
+                  hasNextPage={filters.page < (meta?.totalPages ?? 1)}
+                  hasPrevPage={filters.page > 1}
+                />
+              </Box>
+            </Box>
+          </>
+        )}
       </Stack>
 
       <SelectionActionBar

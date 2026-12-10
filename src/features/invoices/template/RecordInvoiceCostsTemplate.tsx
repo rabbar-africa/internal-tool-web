@@ -16,6 +16,7 @@ import {
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { PageHeader } from "@/components/common/PageHeader";
 import { CustomInput } from "@/components/input/CustomInput";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { CustomCheckbox } from "@/components/input/CustomCheckBox";
 import { CustomNumberInput } from "@/components/input/CustomNumberInput";
 import { CustomSelect } from "@/components/input/CustomSelect";
@@ -348,6 +349,13 @@ export function RecordInvoiceCostsTemplate() {
       setFormError("Give every other cost a name.");
       return;
     }
+    if (
+      vendorName.trim().length > MAX_LENGTH.itemName ||
+      others.some((row) => row.name.length > MAX_LENGTH.itemName)
+    ) {
+      setFormError(TOO_LONG({ max: MAX_LENGTH.itemName }));
+      return;
+    }
     const parts = fromStock
       .filter((row) => row.lineId && toNum(row.quantity) > 0)
       .map((row) => ({
@@ -459,6 +467,7 @@ export function RecordInvoiceCostsTemplate() {
           <CustomInput
             label="Supplier (optional)"
             value={vendorName}
+            maxLength={MAX_LENGTH.itemName}
             onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
               setVendorName(event.target.value)
             }
@@ -611,6 +620,7 @@ export function RecordInvoiceCostsTemplate() {
                 <CustomInput
                   label="What"
                   value={row.name}
+                  maxLength={MAX_LENGTH.itemName}
                   placeholder="e.g. Towing"
                   onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
                     setOther((prev) =>

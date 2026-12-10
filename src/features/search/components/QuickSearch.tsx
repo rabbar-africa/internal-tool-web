@@ -19,6 +19,7 @@ import { StatusDot } from "@/components/ui/StatusDot";
 import { JobCardStatusBadge } from "@/features/job-cards/components/job-card-list/columns";
 import { useFormatMoney } from "@/hooks/useFormatMoney";
 import { RouteConstants } from "@/shared/constants/routes";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import type { JobCardStatus } from "@/shared/interface/job-card";
 import { MIN_QUERY_LENGTH, useQuickSearchQuery } from "../api/query";
 import type { SearchResult, SearchType } from "../api/types";
@@ -235,6 +236,7 @@ export function QuickSearch() {
         <Input
           ref={inputRef}
           value={text}
+          maxLength={MAX_LENGTH.search}
           onChange={(event) => {
             setText(event.target.value);
             setOpen(true);

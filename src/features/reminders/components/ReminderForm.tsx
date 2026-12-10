@@ -25,6 +25,7 @@ import {
   type Reminder,
   type ReminderType,
 } from "@/shared/interface/reminder";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 
 export interface ReminderFormDefaults {
   type?: ReminderType;
@@ -58,7 +59,10 @@ const numberField = (message: string) =>
 
 const validationSchema = Yup.object({
   type: Yup.string().required("Type is required"),
-  title: Yup.string().required("Title is required"),
+  title: Yup.string()
+    .required("Title is required")
+    .max(MAX_LENGTH.title, TOO_LONG),
+  notes: Yup.string().max(MAX_LENGTH.notes, TOO_LONG),
   dueDate: Yup.string().required("Due date is required"),
   dueMileage: numberField("Mileage must be a number"),
   intervalMonths: numberField("Months must be a number"),
@@ -245,6 +249,7 @@ export function ReminderForm({
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder="e.g. Oil change, Insurance renewal"
+                maxLength={MAX_LENGTH.title}
                 error={
                   formik.touched.title && formik.errors.title
                     ? formik.errors.title
@@ -259,6 +264,12 @@ export function ReminderForm({
                 onBlur={formik.handleBlur}
                 placeholder="Any extra context"
                 rows={2}
+                maxLength={MAX_LENGTH.notes}
+                error={
+                  formik.touched.notes && formik.errors.notes
+                    ? formik.errors.notes
+                    : undefined
+                }
               />
             </Stack>
           </Card.Body>

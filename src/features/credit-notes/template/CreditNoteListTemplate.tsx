@@ -6,6 +6,7 @@ import ConsentDialog from "@/components/common/ConsentDialog";
 import { CustomSelect } from "@/components/input/CustomSelect";
 import { DateField } from "@/components/input/DateField";
 import { SearchInput } from "@/components/input/SearchInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { ExportMenu } from "@/features/exports/components";
 import { usePermissions } from "@/hooks/usePermissions";
 import { RouteConstants } from "@/shared/constants/routes";
@@ -122,6 +123,7 @@ export function CreditNoteListTemplate() {
               />
             </Flex>
             <SearchInput
+              maxLength={MAX_LENGTH.search}
               placeholder="Search by credit note #, customer, invoice #"
               value={searchInput}
               onChange={setSearchInput}

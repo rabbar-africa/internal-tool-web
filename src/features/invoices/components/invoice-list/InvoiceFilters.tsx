@@ -3,6 +3,7 @@ import { MenuFilter } from "@/components/input/MenuFilter";
 import { FAINT_DIVIDER } from "@/theme/surfaces";
 import { DateField } from "@/components/input/DateField";
 import { SearchInput } from "@/components/input/SearchInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { STATUS_OPTIONS } from "./columns";
 
 interface InvoiceFiltersProps {
@@ -86,6 +87,7 @@ export function InvoiceFilters({
       </Flex>
 
       <SearchInput
+        maxLength={MAX_LENGTH.search}
         placeholder="Search number or customer"
         value={searchInput}
         onChange={onSearchInputChange}

@@ -1,6 +1,7 @@
 import { PlanLimitNotice } from "@/features/billing/components/PlanLock";
 import { usePlanAccess } from "@/features/billing/hooks/usePlanAccess";
 import { SearchInput } from "@/components/input/SearchInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { CustomTable, type TableAction } from "@/components/table";
 import { RouteConstants } from "@/shared/constants/routes";
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
@@ -209,6 +210,7 @@ export function ViewAllReportsTemplate() {
 
             <SearchInput
               placeholder="Search by customer or job code"
+              maxLength={MAX_LENGTH.search}
               value={searchInput}
               onChange={setSearchInput}
               onSearch={(val) => setFilters({ search: val, page: 1 })}

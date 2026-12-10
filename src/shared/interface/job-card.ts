@@ -41,6 +41,12 @@ export interface JobCard {
   organizationId: string;
   jobNumber: string;
   clientId: string | null;
+  /**
+   * The linked customer as they are now. Show this (`jobCardCustomerName`),
+   * not `customerName`, which is the copy kept for when the customer is
+   * deleted. Older APIs leave it out of the list.
+   */
+  client?: JobCardClient | null;
   customerName: string | null;
   customerPhone: string | null;
   vehicleId: string | null;
@@ -142,9 +148,10 @@ export interface JobCardClient {
   id: string;
   firstName: string;
   lastName: string;
-  displayName: string;
+  displayName: string | null;
   phone: string | null;
-  email: string | null;
+  /** Only on the detail. */
+  email?: string | null;
 }
 
 /** A quote on the job card. Not part of the job's money figures. */
@@ -288,6 +295,31 @@ export const jobCardVehicleShortLabel = (
     .join(" ");
   return jobCard.vehicleYear ? `${name} (${jobCard.vehicleYear})` : name;
 };
+
+type WithCustomer = {
+  client?: Pick<
+    JobCardClient,
+    "displayName" | "firstName" | "lastName" | "phone"
+  > | null;
+  customerName?: string | null;
+  customerPhone?: string | null;
+};
+
+/**
+ * Who the job is for: the linked customer's current name, so renaming a
+ * customer shows on their job cards; a walk-in's typed name otherwise.
+ */
+export const jobCardCustomerName = (jobCard: WithCustomer): string => {
+  const c = jobCard.client;
+  const live =
+    c?.displayName?.trim() ||
+    [c?.firstName?.trim(), c?.lastName?.trim()].filter(Boolean).join(" ");
+  return live || jobCard.customerName || "";
+};
+
+/** The linked customer's phone, else the one on the job card. */
+export const jobCardCustomerPhone = (jobCard: WithCustomer): string =>
+  jobCard.client?.phone || jobCard.customerPhone || "";
 
 /** "Toyota Corolla (2018) • ABC 123 XY" from whichever vehicle fields are set. */
 export const jobCardVehicleLabel = (

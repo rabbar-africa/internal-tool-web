@@ -8,6 +8,7 @@ import {
   Text,
   Textarea,
 } from "@chakra-ui/react";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 
 interface WriteOffInvoiceConfirmProps {
   open: boolean;
@@ -83,6 +84,7 @@ export function WriteOffInvoiceConfirm({
                   <Textarea
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
+                    maxLength={MAX_LENGTH.reason}
                     placeholder="e.g. Bad debt, goodwill adjustment…"
                     rows={3}
                     resize="none"

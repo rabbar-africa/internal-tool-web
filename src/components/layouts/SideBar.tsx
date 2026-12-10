@@ -13,7 +13,6 @@ import {
   type SideBarItem,
 } from "@/shared/data";
 import { usePermissions } from "@/hooks/usePermissions";
-import { SidebarPlanCard } from "@/features/billing/components/SidebarPlanCard";
 import { CaretLeft } from "@/assets/custom/CaretLeft";
 import { CaretRight } from "@/assets/custom/CaretRight";
 
@@ -355,8 +354,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           );
         })}
       </Flex>
-
-      {!collapsed && <SidebarPlanCard onNavigate={onNavigate} />}
 
       <Box flexShrink={0} pt="1" pb="2" borderTop={`1px solid ${DIVIDER}`}>
         {topLevelRow(sideBarFooter)}

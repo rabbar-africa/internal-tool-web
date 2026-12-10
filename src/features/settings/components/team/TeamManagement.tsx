@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Box, Button, Tabs } from "@chakra-ui/react";
 import ConsentDialog from "@/components/common/ConsentDialog";
 import { SearchInput } from "@/components/input/SearchInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { CustomTable, type TableAction } from "@/components/table";
 import { usePermissions } from "@/hooks/usePermissions";
 import { SUPER_ADMIN_ROLE } from "@/shared/interface/user";
@@ -143,6 +144,7 @@ export function TeamManagement() {
             <Box mb="3" maxW="22rem">
               <SearchInput
                 placeholder="Search by name or email"
+                maxLength={MAX_LENGTH.search}
                 value={search}
                 onChange={setSearch}
                 onSearch={setSearch}

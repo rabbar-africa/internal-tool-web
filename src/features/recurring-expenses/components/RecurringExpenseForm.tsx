@@ -41,6 +41,7 @@ import {
   previewDates,
   todayIso,
 } from "../utils/recurring";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 
 export type EndMode = "never" | "date" | "count";
 
@@ -174,7 +175,12 @@ export function toUpdatePayload(
 
 function buildSchema(initialStart: string, isEdit: boolean) {
   return Yup.object({
-    name: Yup.string().trim().required("What is it for? e.g. Shop rent"),
+    name: Yup.string()
+      .trim()
+      .required("What is it for? e.g. Shop rent")
+      .max(MAX_LENGTH.itemName, TOO_LONG),
+    vendorName: Yup.string().max(MAX_LENGTH.itemName, TOO_LONG),
+    notes: Yup.string().max(MAX_LENGTH.notes, TOO_LONG),
     amount: Yup.number()
       .typeError("Enter the amount")
       .moreThan(0, "Enter the amount")
@@ -360,6 +366,7 @@ export function RecurringExpenseForm({
                 required
                 name="name"
                 placeholder="e.g. Shop rent, Musa's salary, Internet"
+                maxLength={MAX_LENGTH.itemName}
                 value={values.name}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -392,6 +399,8 @@ export function RecurringExpenseForm({
               placeholder="e.g. the landlord"
               value={values.vendorName}
               onChange={formik.handleChange}
+              maxLength={MAX_LENGTH.itemName}
+              error={showError("vendorName")}
             />
           </Grid>
         </Section>
@@ -622,6 +631,8 @@ export function RecurringExpenseForm({
                 rows={2}
                 value={values.notes}
                 onChange={formik.handleChange}
+                maxLength={MAX_LENGTH.notes}
+                error={showError("notes")}
               />
             </Box>
           </Grid>

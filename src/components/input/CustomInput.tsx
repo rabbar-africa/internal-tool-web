@@ -1,5 +1,7 @@
-import { Field, Input, Box } from "@chakra-ui/react";
+import { Field, Input, Box, Flex } from "@chakra-ui/react";
 import type { CustomInputProps } from "@/shared/interface/input";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
+import { CharacterCount } from "./CharacterCount";
 
 export function CustomInput({
   label,
@@ -18,8 +20,18 @@ export function CustomInput({
   onChange,
   onBlur,
   name,
+  maxLength,
   ...props
 }: CustomInputProps) {
+  // Every text field has a limit; a form sets its own from MAX_LENGTH.
+  const max =
+    inputProps?.maxLength ??
+    maxLength ??
+    (type === "date"
+      ? undefined
+      : type === "password"
+        ? MAX_LENGTH.password
+        : MAX_LENGTH.singleLine);
   return (
     <Field.Root
       gap={0}
@@ -71,6 +83,7 @@ export function CustomInput({
           // {...register}
           {...props}
           {...inputProps}
+          maxLength={max}
         />
         {rightElement && (
           <Box
@@ -84,16 +97,19 @@ export function CustomInput({
           </Box>
         )}
       </Box>
-      {error && (
-        <Field.ErrorText mt={".25rem"} fontSize={".625rem"}>
-          {error}
-        </Field.ErrorText>
-      )}
-      {helperText && !error && (
-        <Field.HelperText mt={".25rem"} fontSize={".625rem"}>
-          {helperText}
-        </Field.HelperText>
-      )}
+      <Flex align="flex-start">
+        {error && (
+          <Field.ErrorText mt={".25rem"} fontSize={".625rem"}>
+            {error}
+          </Field.ErrorText>
+        )}
+        {helperText && !error && (
+          <Field.HelperText mt={".25rem"} fontSize={".625rem"}>
+            {helperText}
+          </Field.HelperText>
+        )}
+        <CharacterCount value={value ?? inputProps?.value} max={max} />
+      </Flex>
     </Field.Root>
   );
 }

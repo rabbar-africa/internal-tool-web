@@ -13,6 +13,7 @@ import { CustomInput } from "@/components/input/CustomInput";
 import { CustomNumberInput } from "@/components/input/CustomNumberInput";
 import { CustomSelect } from "@/components/input/CustomSelect";
 import { CustomTextArea } from "@/components/input/CustomTextArea";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import {
   AccountSelect,
   useAccountOptions,
@@ -161,12 +162,14 @@ export function RefundCreditDialog({
                   label="Reference"
                   placeholder="Optional, e.g. transfer reference"
                   value={referenceNumber}
+                  maxLength={MAX_LENGTH.reference}
                   onChange={(e) => setReferenceNumber(e.target.value)}
                 />
                 <CustomTextArea
                   label="Notes"
                   rows={2}
                   value={notes}
+                  maxLength={MAX_LENGTH.notes}
                   onChange={(e) => setNotes(e.target.value)}
                 />
               </Stack>

@@ -32,6 +32,7 @@ import { CATEGORY_KEY } from "@/shared/interface/expense-category";
 import { AccountSelect } from "@/features/settings/components/account-details/AccountSelect";
 import { useGetJobCardsQuery } from "@/features/job-cards/api/query";
 import { getErrorMessage } from "@/utils/handle-error";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { useCreateExpensesBulkMutation } from "../api/query";
 import {
   EMPTY_VAT,
@@ -42,6 +43,7 @@ import {
   vatPayload,
   type VatValue,
 } from "../components/ExpenseVatField";
+import { jobCardCustomerName } from "@/shared/interface/job-card";
 
 /** The API takes up to 100 expenses per save. */
 const MAX_ROWS = 100;
@@ -107,7 +109,7 @@ export function BulkExpenseTemplate() {
   const jobCardOptions = useMemo(
     () =>
       (jobCardsData?.data ?? []).map((jobCard) => ({
-        label: `${jobCard.jobNumber} — ${jobCard.customerName ?? "No customer"}`,
+        label: `${jobCard.jobNumber} — ${jobCardCustomerName(jobCard) || "No customer"}`,
         value: jobCard.id,
       })),
     [jobCardsData?.data],
@@ -148,6 +150,8 @@ export function BulkExpenseTemplate() {
     }
   };
 
+  const vendorTooLong = vendorName.trim().length > MAX_LENGTH.itemName;
+
   const save = async () => {
     const missingName = filled.filter((row) => !row.name.trim());
     if (missingName.length) {
@@ -158,6 +162,21 @@ export function BulkExpenseTemplate() {
       );
       return;
     }
+    const longName = filled.filter(
+      (row) => row.name.trim().length > MAX_LENGTH.itemName,
+    );
+    if (longName.length) {
+      setRowErrors(
+        Object.fromEntries(
+          longName.map((row) => [
+            row.key,
+            TOO_LONG({ max: MAX_LENGTH.itemName }),
+          ]),
+        ),
+      );
+      return;
+    }
+    if (vendorTooLong) return;
     if (!filled.length) {
       setFormError("Enter at least one expense.");
       return;
@@ -288,6 +307,10 @@ export function BulkExpenseTemplate() {
               setVendorName(event.target.value)
             }
             placeholder="e.g. AutoParts Ltd"
+            maxLength={MAX_LENGTH.itemName}
+            error={
+              vendorTooLong ? TOO_LONG({ max: MAX_LENGTH.itemName }) : undefined
+            }
           />
           <Box gridColumn={{ lg: "span 2" }}>
             <CustomSelect
@@ -340,6 +363,7 @@ export function BulkExpenseTemplate() {
                       label={`Item ${index + 1}`}
                       value={row.name}
                       placeholder="e.g. Brake pads"
+                      maxLength={MAX_LENGTH.itemName}
                       onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
                         updateRow(row.key, { name: event.target.value })
                       }

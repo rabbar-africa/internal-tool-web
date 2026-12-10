@@ -4,9 +4,12 @@ import * as Yup from "yup";
 import { useCreateOrganizationBankAccount } from "@/features/settings/api";
 import { BankAccountFields } from "@/features/settings/components/account-details/BankAccountFields";
 import type { CreateOrgBankAccountPayload } from "@/shared/interface/settings";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 
 const validationSchema = Yup.object({
-  accountName: Yup.string().required("Account name is required"),
+  accountName: Yup.string()
+    .required("Account name is required")
+    .max(MAX_LENGTH.name, TOO_LONG),
   accountNumber: Yup.string()
     .required("Account number is required")
     .matches(/^\d{10}$/, "Account number must be exactly 10 digits"),

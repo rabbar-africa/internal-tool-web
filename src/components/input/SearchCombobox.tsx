@@ -44,6 +44,11 @@ export interface SearchComboboxProps {
   inputValue?: string;
   /** Fires only on user typing (not on selection-driven clears). */
   onInputChange?: (text: string) => void;
+  /**
+   * Most characters the user can type, for a field that keeps typed text
+   * (a line item name). Pick one from MAX_LENGTH; unset for a pure search.
+   */
+  maxLength?: number;
 }
 
 /**
@@ -74,6 +79,7 @@ export function SearchCombobox({
   isLoading = false,
   inputValue,
   onInputChange,
+  maxLength,
 }: SearchComboboxProps) {
   const isInputControlled = inputValue !== undefined;
   const selectedOption = options.find((o) => o.value === value);
@@ -209,6 +215,7 @@ export function SearchCombobox({
         <Combobox.Control>
           <Combobox.Input
             placeholder={placeholder}
+            maxLength={maxLength}
             px="16px"
             h="2.5rem"
             // ≥16px on mobile or iOS Safari zooms the page on focus

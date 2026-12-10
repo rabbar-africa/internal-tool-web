@@ -17,6 +17,7 @@ import {
   CustomSwitch,
 } from "@/components/input";
 import { chakraScrollbarStyle } from "@/shared/constants/styles";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import type {
   CreateOrgCurrencyPayload,
   IOrgCurrency,
@@ -36,6 +37,8 @@ const validationSchema = Yup.object({
   code: Yup.string()
     .required("Currency code is required")
     .length(3, "Use the 3-letter ISO code (e.g. NGN)"),
+  symbol: Yup.string().max(MAX_LENGTH.currencySymbol, TOO_LONG),
+  name: Yup.string().max(MAX_LENGTH.label, TOO_LONG),
   exchangeRate: Yup.number()
     .typeError("Exchange rate must be a number")
     .min(0, "Cannot be negative")
@@ -133,6 +136,12 @@ export function CurrencyModal({ open, onClose, currency }: CurrencyModalProps) {
                       name="symbol"
                       value={formik.values.symbol ?? ""}
                       onChange={formik.handleChange}
+                      maxLength={MAX_LENGTH.currencySymbol}
+                      error={
+                        formik.touched.symbol
+                          ? (formik.errors.symbol as string)
+                          : undefined
+                      }
                     />
                   </Grid>
                   <CustomInput
@@ -141,6 +150,12 @@ export function CurrencyModal({ open, onClose, currency }: CurrencyModalProps) {
                     name="name"
                     value={formik.values.name ?? ""}
                     onChange={formik.handleChange}
+                    maxLength={MAX_LENGTH.label}
+                    error={
+                      formik.touched.name
+                        ? (formik.errors.name as string)
+                        : undefined
+                    }
                   />
                   <CustomNumberInput
                     label="Exchange Rate (to default)"

@@ -7,6 +7,7 @@ import {
   CustomSwitch,
 } from "@/components/input";
 import { formatTransactionSeries } from "@/utils/string-formatter";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { SeparatorSelect } from "./SeparatorSelect";
 import type {
   IOrgTransactionSeries,
@@ -21,6 +22,8 @@ interface SeriesFormProps {
 }
 
 const validationSchema = Yup.object({
+  prefix: Yup.string().max(MAX_LENGTH.seriesAffix, TOO_LONG),
+  suffix: Yup.string().max(MAX_LENGTH.seriesAffix, TOO_LONG),
   separator: Yup.string().max(3, "Keep it short"),
   padding: Yup.number()
     .typeError("Padding must be a number")
@@ -96,6 +99,12 @@ export function SeriesForm({ module, series }: SeriesFormProps) {
             name="prefix"
             value={values.prefix}
             onChange={formik.handleChange}
+            maxLength={MAX_LENGTH.seriesAffix}
+            error={
+              formik.touched.prefix
+                ? (formik.errors.prefix as string)
+                : undefined
+            }
           />
           <CustomInput
             label="Suffix"
@@ -103,6 +112,12 @@ export function SeriesForm({ module, series }: SeriesFormProps) {
             name="suffix"
             value={values.suffix}
             onChange={formik.handleChange}
+            maxLength={MAX_LENGTH.seriesAffix}
+            error={
+              formik.touched.suffix
+                ? (formik.errors.suffix as string)
+                : undefined
+            }
           />
           <SeparatorSelect
             value={values.separator ?? ""}

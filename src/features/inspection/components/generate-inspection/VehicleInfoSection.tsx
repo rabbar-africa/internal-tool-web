@@ -8,6 +8,7 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { CustomInput } from "@/components/input";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { PoliceCarIcon } from "@/assets/custom";
 import type { InspectionFormApi } from "./useInspectionForm";
 
@@ -112,6 +113,7 @@ export function VehicleInfoSection({ form }: { form: InspectionFormApi }) {
             <CustomInput
               label="Technician Name"
               placeholder="e.g. John Doe"
+              maxLength={MAX_LENGTH.name}
               name="technicianName"
               value={values.technicianName}
               onChange={handleChange}

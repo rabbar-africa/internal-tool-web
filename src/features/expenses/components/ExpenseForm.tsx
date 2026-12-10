@@ -47,6 +47,8 @@ import {
 } from "@/shared/interface/expense";
 import { ExpenseCategorySelect } from "@/features/expense-categories/components";
 import { CATEGORY_KEY } from "@/shared/interface/expense-category";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
+import { jobCardCustomerName } from "@/shared/interface/job-card";
 
 interface ExpenseFormProps {
   /** Existing expense when editing; omit to create. */
@@ -61,7 +63,12 @@ interface ExpenseFormProps {
 }
 
 const validationSchema = Yup.object({
-  name: Yup.string().required("Item name is required"),
+  name: Yup.string()
+    .required("Item name is required")
+    .max(MAX_LENGTH.itemName, TOO_LONG),
+  description: Yup.string().max(MAX_LENGTH.description, TOO_LONG),
+  vendorName: Yup.string().max(MAX_LENGTH.itemName, TOO_LONG),
+  notes: Yup.string().max(MAX_LENGTH.notes, TOO_LONG),
   date: Yup.string().required("Date is required"),
   quantity: Yup.number()
     .transform((value, original) => (original === "" ? undefined : value))
@@ -149,7 +156,7 @@ export function ExpenseForm({
   const jobCardOptions = useMemo(
     () =>
       (jobCardsData?.data ?? []).map((jobCard) => ({
-        label: `${jobCard.jobNumber} — ${jobCard.customerName ?? "No customer"}`,
+        label: `${jobCard.jobNumber} — ${jobCardCustomerName(jobCard) || "No customer"}`,
         value: jobCard.id,
       })),
     [jobCardsData?.data],
@@ -383,6 +390,7 @@ export function ExpenseForm({
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
                   placeholder="e.g. Brake pads"
+                  maxLength={MAX_LENGTH.itemName}
                   error={
                     formik.touched.name && formik.errors.name
                       ? formik.errors.name
@@ -399,6 +407,12 @@ export function ExpenseForm({
                   onBlur={formik.handleBlur}
                   placeholder="e.g. Front ceramic brake pad set"
                   rows={2}
+                  maxLength={MAX_LENGTH.description}
+                  error={
+                    formik.touched.description && formik.errors.description
+                      ? formik.errors.description
+                      : undefined
+                  }
                 />
               </Box>
               <CustomNumberInput
@@ -490,6 +504,12 @@ export function ExpenseForm({
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder="e.g. AutoParts Ltd"
+                maxLength={MAX_LENGTH.itemName}
+                error={
+                  formik.touched.vendorName && formik.errors.vendorName
+                    ? formik.errors.vendorName
+                    : undefined
+                }
               />
               <CustomSelect
                 label="How It Was Paid"
@@ -655,6 +675,12 @@ export function ExpenseForm({
                 onBlur={formik.handleBlur}
                 placeholder="Anything else worth noting"
                 rows={3}
+                maxLength={MAX_LENGTH.notes}
+                error={
+                  formik.touched.notes && formik.errors.notes
+                    ? formik.errors.notes
+                    : undefined
+                }
               />
             </Stack>
           </Card.Body>

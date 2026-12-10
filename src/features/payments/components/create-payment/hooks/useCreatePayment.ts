@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLeaveGuard } from "@/components/common/LeaveGuard";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { RouteConstants } from "@/shared/constants/routes";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -86,6 +87,8 @@ const validationSchema = Yup.object({
   exchangeRate: Yup.number()
     .typeError("Exchange rate must be a number")
     .moreThan(0, "Exchange rate must be greater than 0"),
+  referenceNumber: Yup.string().max(MAX_LENGTH.reference, TOO_LONG),
+  notes: Yup.string().max(MAX_LENGTH.notes, TOO_LONG),
 });
 
 const toNum = (v: string | number | null | undefined) => Number(v ?? 0) || 0;

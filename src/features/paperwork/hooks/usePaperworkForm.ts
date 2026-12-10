@@ -27,6 +27,7 @@ import {
   DOCUMENT_TYPE_OPTIONS,
 } from "../utils/paperwork";
 import { useAttachmentUpload } from "./useAttachmentUpload";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 
 interface UsePaperworkFormArgs {
   /** Provided → edit mode. Omitted → create mode. */
@@ -47,11 +48,16 @@ export interface CustomerRef {
 const validationSchema = Yup.object({
   clientId: Yup.string().required("Customer is required"),
   documentTypeSelect: Yup.string().required("Document type is required"),
-  documentTypeCustom: Yup.string().when("documentTypeSelect", {
-    is: CUSTOM_DOCUMENT_TYPE,
-    then: (s) => s.required("Enter a document type"),
-    otherwise: (s) => s.optional(),
-  }),
+  documentTypeCustom: Yup.string()
+    .max(MAX_LENGTH.title, TOO_LONG)
+    .when("documentTypeSelect", {
+      is: CUSTOM_DOCUMENT_TYPE,
+      then: (s) => s.required("Enter a document type"),
+      otherwise: (s) => s.optional(),
+    }),
+  issuer: Yup.string().max(MAX_LENGTH.name, TOO_LONG),
+  referenceNumber: Yup.string().max(MAX_LENGTH.reference, TOO_LONG),
+  notes: Yup.string().max(MAX_LENGTH.notes, TOO_LONG),
 });
 
 const SELECT_VALUES = DOCUMENT_TYPE_OPTIONS.map((o) => o.value);

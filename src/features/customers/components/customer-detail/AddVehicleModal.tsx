@@ -1,5 +1,6 @@
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import { Button, Dialog, Flex, Grid, Portal, Stack } from "@chakra-ui/react";
 import { CustomInput } from "@/components/input/CustomInput";
 import { CustomSelect } from "@/components/input/CustomSelect";
@@ -26,12 +27,18 @@ interface AddVehicleModalProps {
 }
 
 const validationSchema = Yup.object({
-  make: Yup.string().required("Make is required"),
-  model: Yup.string().required("Model is required"),
+  make: Yup.string()
+    .required("Make is required")
+    .max(MAX_LENGTH.vehicleDetail, TOO_LONG),
+  model: Yup.string()
+    .required("Model is required")
+    .max(MAX_LENGTH.vehicleDetail, TOO_LONG),
   year: Yup.string(),
-  registrationNumber: Yup.string().trim(),
-  vin: Yup.string(),
-  color: Yup.string(),
+  registrationNumber: Yup.string()
+    .trim()
+    .max(MAX_LENGTH.vehicleNumber, TOO_LONG),
+  vin: Yup.string().max(MAX_LENGTH.vehicleNumber, TOO_LONG),
+  color: Yup.string().max(MAX_LENGTH.vehicleDetail, TOO_LONG),
 });
 
 const YEAR_OPTIONS = getYearOptions();
@@ -137,6 +144,7 @@ export function AddVehicleModal({
                     name="make"
                     placeholder="Select make..."
                     typePlaceholder="e.g. Toyota"
+                    maxLength={MAX_LENGTH.vehicleDetail}
                     options={makeOptions}
                     loading={makesLoading}
                     value={formik.values.make}
@@ -160,6 +168,7 @@ export function AddVehicleModal({
                         : "Select a make first"
                     }
                     typePlaceholder="e.g. Corolla"
+                    maxLength={MAX_LENGTH.vehicleDetail}
                     options={modelOptions}
                     loading={modelsLoading}
                     disabled={!formik.values.make}
@@ -198,6 +207,12 @@ export function AddVehicleModal({
                     <CustomInput
                       label="Color"
                       name="color"
+                      maxLength={MAX_LENGTH.vehicleDetail}
+                      error={
+                        formik.touched.color && formik.errors.color
+                          ? formik.errors.color
+                          : undefined
+                      }
                       value={formik.values.color}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -209,6 +224,7 @@ export function AddVehicleModal({
                   <CustomInput
                     label="Plate Number"
                     name="registrationNumber"
+                    maxLength={MAX_LENGTH.vehicleNumber}
                     value={formik.values.registrationNumber}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
@@ -225,6 +241,12 @@ export function AddVehicleModal({
                   <CustomInput
                     label="Chassis No. (VIN)"
                     name="vin"
+                    maxLength={MAX_LENGTH.vehicleNumber}
+                    error={
+                      formik.touched.vin && formik.errors.vin
+                        ? formik.errors.vin
+                        : undefined
+                    }
                     value={formik.values.vin}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}

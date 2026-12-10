@@ -16,6 +16,7 @@ import {
   type TableAction,
 } from "@/components/table";
 import { SearchInput } from "@/components/input/SearchInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { MenuFilter } from "@/components/input/MenuFilter";
 import { PlusLine } from "@/assets/custom/LineIcons";
 import { CARD_SHADOW, FAINT_DIVIDER, FAINT_EDGE } from "@/theme/surfaces";
@@ -498,6 +499,7 @@ export function ExpenseListTemplate() {
             </Flex>
             <SearchInput
               placeholder="Search expense #, item or vendor"
+              maxLength={MAX_LENGTH.search}
               value={searchInput}
               onChange={setSearchInput}
               onSearch={(val: string) => setFilters({ search: val, page: 1 })}

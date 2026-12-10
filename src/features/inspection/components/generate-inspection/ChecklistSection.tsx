@@ -15,6 +15,7 @@ import {
   CHECKLIST_STATUS_ORDER,
   checklistProgress,
 } from "../../util/inspection";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import type { InspectionFormApi } from "./useInspectionForm";
 
 /** Tri-state control — one tap per state, no dropdown to open. */
@@ -96,6 +97,7 @@ function ChecklistRow({
           size="sm"
           fontSize="13px"
           placeholder="What's wrong with it?"
+          maxLength={MAX_LENGTH.description}
           value={notes}
           onChange={(e) => onNotesChange(e.target.value)}
         />

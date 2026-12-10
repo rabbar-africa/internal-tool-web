@@ -82,7 +82,9 @@ export const useUploadOrganizationLogo = () => {
     mutationFn: uploadOrganizationLogo,
     meta: {
       successMessage: "Logo updated successfully",
-      invalidatesQueryKeys: [[orgKeys.details]],
+      // The signed-in user carries the logo too: invoice PDFs and the
+      // dashboard's "Get started" card read it from there.
+      invalidatesQueryKeys: [[orgKeys.details], [customQueryKey.user.getMe]],
     },
   });
 };

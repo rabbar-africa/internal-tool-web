@@ -17,15 +17,26 @@ import type {
   JobCardStatus,
 } from "@/shared/interface/job-card";
 import { formatPhoneDisplay } from "@/shared/constants/whatsapp";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
+import {
+  jobCardCustomerName,
+  jobCardCustomerPhone,
+} from "@/shared/interface/job-card";
 
 const validationSchema = Yup.object({
   clientId: Yup.string(),
-  customerName: Yup.string().when("clientId", {
-    is: (clientId: string) => !clientId,
-    then: (schema) =>
-      schema.required("Select a customer or enter a customer name"),
-    otherwise: (schema) => schema,
-  }),
+  customerName: Yup.string()
+    .max(MAX_LENGTH.name, TOO_LONG)
+    .when("clientId", {
+      is: (clientId: string) => !clientId,
+      then: (schema) =>
+        schema.required("Select a customer or enter a customer name"),
+      otherwise: (schema) => schema,
+    }),
+  customerPhone: Yup.string().max(MAX_LENGTH.phone, TOO_LONG),
+  complaint: Yup.string().max(MAX_LENGTH.description, TOO_LONG),
+  diagnosisNotes: Yup.string().max(MAX_LENGTH.notes, TOO_LONG),
+  notes: Yup.string().max(MAX_LENGTH.notes, TOO_LONG),
   vehicleYear: Yup.number()
     .transform((value, original) => (original === "" ? undefined : value))
     .typeError("Year must be a number")
@@ -74,6 +85,11 @@ export function useJobCardForm({ jobCard, onSubmit }: UseJobCardFormArgs) {
 
   // SearchCombobox debounces onSearchChange for us, so query on it directly.
   const [customerSearch, setCustomerSearch] = useState("");
+  // Whether the linked customer has a phone saved. If so the job card takes
+  // that number and the API ignores one typed here, so the field is locked.
+  const [clientHasPhone, setClientHasPhone] = useState(
+    !!jobCard?.client?.phone,
+  );
   const { data: customersData, isFetching: isSearchingCustomers } =
     useGetAllCustomersQuery({
       limit: 30,
@@ -85,8 +101,8 @@ export function useJobCardForm({ jobCard, onSubmit }: UseJobCardFormArgs) {
   const formik = useFormik({
     initialValues: {
       clientId: jobCard?.clientId ?? "",
-      customerName: jobCard?.customerName ?? "",
-      customerPhone: jobCard?.customerPhone ?? "",
+      customerName: jobCard ? jobCardCustomerName(jobCard) : "",
+      customerPhone: jobCard ? jobCardCustomerPhone(jobCard) : "",
       vehicleId: jobCard?.vehicleId ?? "",
       vehicleMake: jobCard?.vehicleMake ?? "",
       vehicleModel: jobCard?.vehicleModel ?? "",
@@ -228,6 +244,9 @@ export function useJobCardForm({ jobCard, onSubmit }: UseJobCardFormArgs) {
     formik.setFieldValue("vehicleId", "");
     formik.setFieldValue("customerName", option.label);
     formik.setFieldValue("customerPhone", option.subLabel ?? "");
+    // Not in the results only when it is the customer already selected.
+    const picked = customersData?.data?.find((c) => c.id === clientId);
+    if (picked) setClientHasPhone(!!picked.phone);
   };
 
   // Copy the vehicle's details into the form (kept for the payload) and select it.
@@ -264,6 +283,7 @@ export function useJobCardForm({ jobCard, onSubmit }: UseJobCardFormArgs) {
     isSearchingCustomers,
     setCustomerSearch,
     handleClientChange,
+    phoneFromCustomer: !!formik.values.clientId && clientHasPhone,
     // vehicle
     vehicleOptions,
     vehiclesLoading,

@@ -19,6 +19,7 @@ import {
   CustomSwitch,
 } from "@/components/input";
 import { chakraScrollbarStyle } from "@/shared/constants/styles";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 import {
   ORG_TAX_TYPE_LABELS,
   type CreateOrgTaxPayload,
@@ -38,7 +39,9 @@ interface TaxModalProps {
 }
 
 const validationSchema = Yup.object({
-  name: Yup.string().required("Tax name is required"),
+  name: Yup.string()
+    .required("Tax name is required")
+    .max(MAX_LENGTH.label, TOO_LONG),
   rate: Yup.number()
     .typeError("Rate must be a number")
     .min(0, "Cannot be negative")
@@ -107,6 +110,7 @@ export function TaxModal({ open, onClose, tax }: TaxModalProps) {
                   <CustomInput
                     label="Name"
                     placeholder="e.g. VAT"
+                    maxLength={MAX_LENGTH.label}
                     required
                     name="name"
                     value={formik.values.name}

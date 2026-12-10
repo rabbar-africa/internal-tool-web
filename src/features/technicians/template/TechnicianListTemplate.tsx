@@ -3,6 +3,7 @@ import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import { type ColumnDef } from "@tanstack/react-table";
 import { CustomTable, type TableAction } from "@/components/table";
 import { SearchInput } from "@/components/input/SearchInput";
+import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { CustomSelect } from "@/components/input/CustomSelect";
 import { PageHeader } from "@/components/common/PageHeader";
 import ConsentDialog from "@/components/common/ConsentDialog";
@@ -190,6 +191,7 @@ export function TechnicianListTemplate() {
             />
             <SearchInput
               placeholder="Search by name, phone or specialty"
+              maxLength={MAX_LENGTH.search}
               value={searchInput}
               onChange={setSearchInput}
               onSearch={(val: string) => setFilters({ search: val, page: 1 })}

@@ -8,6 +8,7 @@ import type {
 import { useRenewPaperworkMutation } from "../api/query";
 import type { PaperworkAttachment } from "../utils/attachments";
 import { useAttachmentUpload } from "./useAttachmentUpload";
+import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
 
 interface UseRenewPaperworkFormArgs {
   paperwork: IPaperwork;
@@ -16,6 +17,8 @@ interface UseRenewPaperworkFormArgs {
 
 const validationSchema = Yup.object({
   expiryDate: Yup.string().required("New expiry date is required"),
+  referenceNumber: Yup.string().max(MAX_LENGTH.reference, TOO_LONG),
+  notes: Yup.string().max(MAX_LENGTH.notes, TOO_LONG),
 });
 
 export function useRenewPaperworkForm({
