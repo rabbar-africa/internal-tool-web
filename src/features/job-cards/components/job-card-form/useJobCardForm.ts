@@ -85,6 +85,11 @@ export function useJobCardForm({ jobCard, onSubmit }: UseJobCardFormArgs) {
 
   // SearchCombobox debounces onSearchChange for us, so query on it directly.
   const [customerSearch, setCustomerSearch] = useState("");
+  // Whether the linked customer has a phone saved. If so the job card takes
+  // that number and the API ignores one typed here, so the field is locked.
+  const [clientHasPhone, setClientHasPhone] = useState(
+    !!jobCard?.client?.phone,
+  );
   const { data: customersData, isFetching: isSearchingCustomers } =
     useGetAllCustomersQuery({
       limit: 30,
@@ -239,6 +244,9 @@ export function useJobCardForm({ jobCard, onSubmit }: UseJobCardFormArgs) {
     formik.setFieldValue("vehicleId", "");
     formik.setFieldValue("customerName", option.label);
     formik.setFieldValue("customerPhone", option.subLabel ?? "");
+    // Not in the results only when it is the customer already selected.
+    const picked = customersData?.data?.find((c) => c.id === clientId);
+    if (picked) setClientHasPhone(!!picked.phone);
   };
 
   // Copy the vehicle's details into the form (kept for the payload) and select it.
@@ -275,6 +283,7 @@ export function useJobCardForm({ jobCard, onSubmit }: UseJobCardFormArgs) {
     isSearchingCustomers,
     setCustomerSearch,
     handleClientChange,
+    phoneFromCustomer: !!formik.values.clientId && clientHasPhone,
     // vehicle
     vehicleOptions,
     vehiclesLoading,

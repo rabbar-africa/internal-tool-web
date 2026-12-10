@@ -396,7 +396,7 @@ export function InvoicePdfDocument({
           <View style={s.billCol}>
             <Text style={s.label}>{labels.billTo}</Text>
             <Text style={s.billName}>
-              {client?.displayName ?? invoice.customerName ?? "—"}
+              {invoice.customerName?.trim() || client?.displayName || "—"}
             </Text>
             {client?.taxId ? (
               <Text style={s.billLine}>TIN: {client.taxId}</Text>

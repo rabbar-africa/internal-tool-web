@@ -294,12 +294,12 @@ export function InvoicePdfView({
               to={RouteConstants.customers.detail.generate({ id: client.id })}
             >
               <Text fontSize="14px" fontWeight="700" color="gray.500">
-                {client?.displayName ?? invoice.customerName ?? "—"}
+                {invoice.customerName?.trim() || client?.displayName || "—"}
               </Text>
             </Link>
           ) : (
             <Text fontSize="14px" fontWeight="700" color="gray.500">
-              {client?.displayName ?? invoice.customerName ?? "—"}
+              {invoice.customerName?.trim() || client?.displayName || "—"}
             </Text>
           )}
           {/* The invoice page leaves this out; the preview shows what prints. */}
