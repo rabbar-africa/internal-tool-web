@@ -30,10 +30,9 @@ export function NameChangeNote({ initial, current }: NameChangeNoteProps) {
     >
       <InfoIcon boxSize="4" color="primary.300" flexShrink={0} mt="0.5" />
       <Text textStyle="small-regular" color="gray.500">
-        Their job cards will show the new name. Invoices, quotes, receipts and
-        credit notes already made keep the name they were issued with, so your
-        records match what the customer received. New ones will use the new
-        name.
+        Job cards will show the new name. Invoices, quotes, receipts, credit
+        notes and inspection reports already made keep the old one, so they
+        match what the customer received. New ones use the new name.
       </Text>
     </Flex>
   );

@@ -89,6 +89,7 @@ export function JobCardForm({
     isSearchingCustomers,
     setCustomerSearch,
     handleClientChange,
+    phoneFromCustomer,
     vehicleOptions,
     vehiclesLoading,
     handleVehicleChange,
@@ -146,7 +147,7 @@ export function JobCardForm({
                 disabled={!!formik.values.clientId}
                 helperText={
                   formik.values.clientId
-                    ? "From the customer. Edit the customer to change it."
+                    ? "This is the customer's saved name. To change it, edit the customer."
                     : undefined
                 }
                 maxLength={MAX_LENGTH.name}
@@ -163,6 +164,13 @@ export function JobCardForm({
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder="e.g. 0801 234 5678"
+                // A customer's saved number always wins over one typed here.
+                disabled={phoneFromCustomer}
+                helperText={
+                  phoneFromCustomer
+                    ? "This is the customer's saved number. To change it, edit the customer."
+                    : undefined
+                }
                 maxLength={MAX_LENGTH.phone}
                 error={
                   formik.touched.customerPhone && formik.errors.customerPhone
