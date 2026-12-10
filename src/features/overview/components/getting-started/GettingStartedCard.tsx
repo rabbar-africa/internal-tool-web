@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Box, Button, Flex, IconButton, Stack, Text } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import { XIcon } from "@/assets/custom";
@@ -7,6 +8,7 @@ import {
   useGettingStarted,
   type GettingStartedStep,
 } from "./useGettingStarted";
+import { PickInvoiceDialog } from "./PickInvoiceDialog";
 
 /**
  * Top of the dashboard for a new business: the few things that get it from
@@ -14,7 +16,9 @@ import {
  * ticks itself once the record exists.
  */
 export function GettingStartedCard() {
-  const { show, steps, doneCount, nextKey, dismiss } = useGettingStarted();
+  const { show, steps, doneCount, nextKey, payable, dismiss } =
+    useGettingStarted();
+  const [picking, setPicking] = useState(false);
   if (!show) return null;
 
   const percent = (doneCount / steps.length) * 100;
@@ -101,9 +105,16 @@ export function GettingStartedCard() {
             step={step}
             number={index + 1}
             isNext={step.key === nextKey}
+            onPick={() => setPicking(true)}
           />
         ))}
       </Stack>
+
+      <PickInvoiceDialog
+        open={picking}
+        invoices={payable}
+        onClose={() => setPicking(false)}
+      />
     </Box>
   );
 }
@@ -112,12 +123,16 @@ function StepRow({
   step,
   number,
   isNext,
+  onPick,
 }: {
   step: GettingStartedStep;
   number: number;
   isNext: boolean;
+  onPick: () => void;
 }) {
   const navigate = useNavigate();
+  // Greyed out until it can be done (no invoice to pay yet), with why below.
+  const waiting = !step.to && !step.pick;
   return (
     <Flex
       as="li"
@@ -166,7 +181,7 @@ function StepRow({
           </Text>
           {!step.done && (
             <Text fontSize="12px" color="gray.300" mt="0.5">
-              {step.description}
+              {waiting && step.waitingFor ? step.waitingFor : step.description}
             </Text>
           )}
         </Box>
@@ -174,8 +189,12 @@ function StepRow({
       {!step.done && (
         <Button
           size="sm"
-          variant={isNext ? undefined : "outline"}
-          onClick={() => navigate(step.to)}
+          variant={isNext && !waiting ? undefined : "outline"}
+          disabled={waiting}
+          onClick={() => {
+            if (step.to) navigate(step.to);
+            else if (step.pick) onPick();
+          }}
           flexShrink={0}
           ml={{ base: "9", sm: "0" }}
         >
