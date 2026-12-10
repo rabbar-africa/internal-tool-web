@@ -10,6 +10,7 @@ export type keyType =
   | "current_org"
   | "user_organizations"
   | "whatsapp_banner_dismissed"
+  | "getting_started_dismissed"
   | "sidebar_open_groups";
 
 function getExpiresTime(payload: DurationType) {

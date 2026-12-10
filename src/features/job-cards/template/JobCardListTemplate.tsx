@@ -4,6 +4,7 @@ import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import { CustomTable } from "@/components/table";
 import { PageHeader } from "@/components/common/PageHeader";
+import { FirstRecordPrompt } from "@/components/common/FirstRecordPrompt";
 import { ExportMenu } from "@/features/exports/components";
 import { RouteConstants } from "@/shared/constants/routes";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -44,6 +45,15 @@ export function JobCardListTemplate() {
     closeDelete,
   } = useJobCardList();
 
+  // None at all, not just none matching a search or filter.
+  const nothingYet =
+    !isLoading &&
+    meta?.total === 0 &&
+    filters.page === 1 &&
+    !filters.search &&
+    !filters.status &&
+    !filters.technicianId;
+
   return (
     <>
       <Stack gap="6">
@@ -72,66 +82,79 @@ export function JobCardListTemplate() {
 
         <PlanLimitNotice limit="jobCards" />
 
-        <Box
-          pt={{ base: "1.25rem", md: "2rem" }}
-          pb={{ base: "1.25rem", md: "2rem" }}
-          bg="white"
-          px={{ base: "0.75rem", md: "1rem" }}
-          rounded=".625rem"
-          shadow="sm"
-          borderWidth="1px"
-          borderColor="gray.75"
-        >
-          <Flex justify="space-between" align="center" mb="1rem">
-            <Box>
-              <Text
-                textStyle={{ base: "default-bold", md: "large-bold" }}
-                color="gray.500"
-              >
-                All Job Cards
-              </Text>
-              <Text textStyle="small-regular" color="gray.300">
-                Click a row to view the full job card
-              </Text>
-            </Box>
-          </Flex>
-
-          <JobCardFilters
-            searchInput={searchInput}
-            onSearchInputChange={setSearchInput}
-            onSearchCommit={handleSearchCommit}
-            status={filters.status}
-            onStatusChange={(val) => setFilters({ status: val, page: 1 })}
-            technicianId={filters.technicianId}
-            onTechnicianChange={(val) =>
-              setFilters({ technicianId: val, page: 1 })
+        {nothingYet ? (
+          <FirstRecordPrompt
+            title="No job cards yet"
+            description="Open a job card when a vehicle comes in: what the customer reported, who's working on it, and when it's promised. Invoice it from the job card when the work is done."
+            actionLabel={
+              canCreate("job_cards") && !isAtLimit("jobCards")
+                ? "Open your first job card"
+                : undefined
             }
-            isLoading={isFetching}
+            onAction={() => navigate(RouteConstants.jobCards.create.path)}
           />
+        ) : (
+          <Box
+            pt={{ base: "1.25rem", md: "2rem" }}
+            pb={{ base: "1.25rem", md: "2rem" }}
+            bg="white"
+            px={{ base: "0.75rem", md: "1rem" }}
+            rounded=".625rem"
+            shadow="sm"
+            borderWidth="1px"
+            borderColor="gray.75"
+          >
+            <Flex justify="space-between" align="center" mb="1rem">
+              <Box>
+                <Text
+                  textStyle={{ base: "default-bold", md: "large-bold" }}
+                  color="gray.500"
+                >
+                  All Job Cards
+                </Text>
+                <Text textStyle="small-regular" color="gray.300">
+                  Click a row to view the full job card
+                </Text>
+              </Box>
+            </Flex>
 
-          <Box overflowX="auto" minW={0}>
-            <CustomTable
-              stickyHeader
-              data={jobCards}
-              columns={columns}
-              loading={isLoading}
-              enableActions
-              actions={tableActions}
-              onRowClick={(row) => navigateToDetail(row.original)}
-              pagination={{
-                pageIndex: filters.page - 1,
-                pageSize: filters.limit,
-              }}
-              setPagination={({ pageIndex }) =>
-                setFilters({ page: pageIndex + 1 })
+            <JobCardFilters
+              searchInput={searchInput}
+              onSearchInputChange={setSearchInput}
+              onSearchCommit={handleSearchCommit}
+              status={filters.status}
+              onStatusChange={(val) => setFilters({ status: val, page: 1 })}
+              technicianId={filters.technicianId}
+              onTechnicianChange={(val) =>
+                setFilters({ technicianId: val, page: 1 })
               }
-              pageCount={meta?.totalPages ?? 1}
-              totalItems={meta?.total}
-              hasNextPage={filters.page < (meta?.totalPages ?? 1)}
-              hasPrevPage={filters.page > 1}
+              isLoading={isFetching}
             />
+
+            <Box overflowX="auto" minW={0}>
+              <CustomTable
+                stickyHeader
+                data={jobCards}
+                columns={columns}
+                loading={isLoading}
+                enableActions
+                actions={tableActions}
+                onRowClick={(row) => navigateToDetail(row.original)}
+                pagination={{
+                  pageIndex: filters.page - 1,
+                  pageSize: filters.limit,
+                }}
+                setPagination={({ pageIndex }) =>
+                  setFilters({ page: pageIndex + 1 })
+                }
+                pageCount={meta?.totalPages ?? 1}
+                totalItems={meta?.total}
+                hasNextPage={filters.page < (meta?.totalPages ?? 1)}
+                hasPrevPage={filters.page > 1}
+              />
+            </Box>
           </Box>
-        </Box>
+        )}
       </Stack>
 
       <DeleteJobCardDialog
