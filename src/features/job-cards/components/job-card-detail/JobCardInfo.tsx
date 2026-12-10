@@ -5,6 +5,8 @@ import { RouteConstants } from "@/shared/constants/routes";
 import {
   jobCardVehicleLabel,
   type JobCardDetail,
+  jobCardCustomerName,
+  jobCardCustomerPhone,
 } from "@/shared/interface/job-card";
 
 function InfoItem({
@@ -66,7 +68,7 @@ export function JobCardInfo({ jobCard }: { jobCard: JobCardDetail }) {
         >
           <InfoItem
             label="Customer"
-            value={jobCard.customerName}
+            value={jobCardCustomerName(jobCard)}
             to={
               jobCard.clientId
                 ? RouteConstants.customers.detail.generate({
@@ -75,7 +77,7 @@ export function JobCardInfo({ jobCard }: { jobCard: JobCardDetail }) {
                 : undefined
             }
           />
-          <InfoItem label="Phone" value={jobCard.customerPhone} />
+          <InfoItem label="Phone" value={jobCardCustomerPhone(jobCard)} />
           <InfoItem label="Vehicle" value={jobCardVehicleLabel(jobCard)} />
           <InfoItem
             label="Plate number"

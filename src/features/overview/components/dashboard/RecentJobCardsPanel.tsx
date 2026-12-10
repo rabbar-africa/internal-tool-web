@@ -2,6 +2,7 @@ import { Box, Center, Flex, Stack, Text } from "@chakra-ui/react";
 import { DashboardCard } from "./DashboardCard";
 import { jobCardStatusColor, prettyStatus } from "./chart-theme";
 import type { RecentJobCard } from "../../interface";
+import { jobCardCustomerName } from "@/shared/interface/job-card";
 
 interface RecentJobCardsPanelProps {
   data: RecentJobCard[];
@@ -68,7 +69,7 @@ export function RecentJobCardsPanel({ data }: RecentJobCardsPanelProps) {
                     color="gray.500"
                     truncate
                   >
-                    {jc.customerName || "—"}
+                    {jobCardCustomerName(jc) || "—"}
                   </Text>
                   <Text fontSize="12px" color="gray.300" truncate>
                     {meta.join(" · ")}

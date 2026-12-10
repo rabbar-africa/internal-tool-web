@@ -141,6 +141,14 @@ export function JobCardForm({
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder="e.g. Emeka Okafor"
+                // A linked job card always shows the customer's own name, and
+                // follows it when the customer is renamed.
+                disabled={!!formik.values.clientId}
+                helperText={
+                  formik.values.clientId
+                    ? "From the customer. Edit the customer to change it."
+                    : undefined
+                }
                 maxLength={MAX_LENGTH.name}
                 error={
                   formik.touched.customerName && formik.errors.customerName

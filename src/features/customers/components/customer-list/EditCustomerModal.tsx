@@ -10,6 +10,7 @@ import { phoneField } from "@/utils/phone";
 import { dobField, dobForUpdate, todayIso } from "@/utils/date-of-birth";
 import { formatPhoneDisplay } from "@/shared/constants/whatsapp";
 import { cleanCustomerTin } from "../customer-form/CustomerForm";
+import { NameChangeNote } from "../customer-form/NameChangeNote";
 
 interface CustomerRow {
   id: string;
@@ -214,6 +215,11 @@ export function EditCustomerModal({
                         ? formik.errors.displayName
                         : undefined
                     }
+                  />
+
+                  <NameChangeNote
+                    initial={formik.initialValues}
+                    current={formik.values}
                   />
 
                   <CustomSelect

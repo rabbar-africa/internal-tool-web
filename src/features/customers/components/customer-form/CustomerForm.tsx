@@ -17,6 +17,7 @@ import { CustomSelect } from "@/components/input/CustomSelect";
 import type { CustomerType } from "@/shared/interface/customer";
 import { phoneField } from "@/utils/phone";
 import { dobField, todayIso } from "@/utils/date-of-birth";
+import { NameChangeNote } from "./NameChangeNote";
 
 export interface CustomerFormValues {
   firstName: string;
@@ -255,6 +256,10 @@ export function CustomerForm({
                     : undefined
                 }
               />
+
+              {isEdit && (
+                <NameChangeNote initial={initialValues} current={values} />
+              )}
 
               <Grid templateColumns={{ base: "1fr", sm: "1fr 1fr" }} gap="4">
                 <CustomSelect

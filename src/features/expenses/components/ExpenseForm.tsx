@@ -48,6 +48,7 @@ import {
 import { ExpenseCategorySelect } from "@/features/expense-categories/components";
 import { CATEGORY_KEY } from "@/shared/interface/expense-category";
 import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
+import { jobCardCustomerName } from "@/shared/interface/job-card";
 
 interface ExpenseFormProps {
   /** Existing expense when editing; omit to create. */
@@ -155,7 +156,7 @@ export function ExpenseForm({
   const jobCardOptions = useMemo(
     () =>
       (jobCardsData?.data ?? []).map((jobCard) => ({
-        label: `${jobCard.jobNumber} — ${jobCard.customerName ?? "No customer"}`,
+        label: `${jobCard.jobNumber} — ${jobCardCustomerName(jobCard) || "No customer"}`,
         value: jobCard.id,
       })),
     [jobCardsData?.data],

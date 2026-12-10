@@ -43,6 +43,7 @@ import {
   vatPayload,
   type VatValue,
 } from "../components/ExpenseVatField";
+import { jobCardCustomerName } from "@/shared/interface/job-card";
 
 /** The API takes up to 100 expenses per save. */
 const MAX_ROWS = 100;
@@ -108,7 +109,7 @@ export function BulkExpenseTemplate() {
   const jobCardOptions = useMemo(
     () =>
       (jobCardsData?.data ?? []).map((jobCard) => ({
-        label: `${jobCard.jobNumber} — ${jobCard.customerName ?? "No customer"}`,
+        label: `${jobCard.jobNumber} — ${jobCardCustomerName(jobCard) || "No customer"}`,
         value: jobCard.id,
       })),
     [jobCardsData?.data],
