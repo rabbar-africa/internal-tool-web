@@ -18,7 +18,7 @@ interface VerifyEmailStepProps {
   email?: string;
   /** Called once the email is successfully verified. */
   onCompleted: () => void;
-  /** Offers "Verify later": the app works before the email is verified. */
+  /** Offers "Skip for now": the app works before the email is verified. */
   onSkip?: () => void;
 }
 
@@ -150,7 +150,7 @@ export function VerifyEmailStep({
 
       {onSkip && (
         <Button variant="ghost" size="sm" color="gray.400" onClick={onSkip}>
-          Verify later
+          Skip for now
         </Button>
       )}
     </Stack>
