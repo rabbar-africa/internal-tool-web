@@ -52,7 +52,7 @@ export function Signup() {
     });
   }, [step]);
 
-  // Hard redirects, so ProtectedRoutes re-reads the (now verified) user.
+  // Hard redirects, so ProtectedRoutes reads the new user afresh.
   const finish = async () => {
     if (!plan) {
       window.location.replace(RouteConstants.overview.base.path);
@@ -148,6 +148,7 @@ export function Signup() {
             <VerifyEmailStep
               email={ownerEmail}
               onCompleted={() => setStep(3)}
+              onSkip={() => setStep(3)}
             />
           )}
           {step === 3 && (

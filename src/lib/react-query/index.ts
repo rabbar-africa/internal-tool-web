@@ -12,6 +12,11 @@ import type { IUser } from "@/shared/interface/user";
 import { mayOpenPage } from "@/utils/permissions";
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import {
+  EMAIL_NOT_VERIFIED_MESSAGE,
+  isEmailNotVerified,
+  requestEmailVerification,
+} from "@/features/auth/utils/email-verification";
+import {
   dropUnshown,
   isAboutDeletedRecord,
   markDeleted,
@@ -119,6 +124,16 @@ export const queryClient = new QueryClient({
     },
     onError: (error) => {
       // console.log('in global config error');
+
+      // Needs a verified email first: say so, and open the code dialog.
+      if (isEmailNotVerified(error)) {
+        toaster.create({
+          description: EMAIL_NOT_VERIFIED_MESSAGE,
+          type: "warning",
+        });
+        requestEmailVerification();
+        return;
+      }
 
       // Refused by the role: say so plainly, and redraw from fresh permissions.
       const denied = isPermissionDenied(error);
