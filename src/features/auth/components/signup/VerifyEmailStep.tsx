@@ -18,9 +18,15 @@ interface VerifyEmailStepProps {
   email?: string;
   /** Called once the email is successfully verified. */
   onCompleted: () => void;
+  /** Offers "Verify later": the app works before the email is verified. */
+  onSkip?: () => void;
 }
 
-export function VerifyEmailStep({ email, onCompleted }: VerifyEmailStepProps) {
+export function VerifyEmailStep({
+  email,
+  onCompleted,
+  onSkip,
+}: VerifyEmailStepProps) {
   const [code, setCode] = useState("");
   const [cooldown, setCooldown] = useState(RESEND_COOLDOWN);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -76,7 +82,7 @@ export function VerifyEmailStep({ email, onCompleted }: VerifyEmailStepProps) {
           <Text as="span" fontWeight="600" color="gray.500">
             {email || "your email address"}
           </Text>
-          . Enter it below to activate your account.
+          . Enter it below to verify your email.
         </Text>
       </Box>
 
@@ -141,6 +147,12 @@ export function VerifyEmailStep({ email, onCompleted }: VerifyEmailStepProps) {
           </Text>
         </Flex>
       </Flex>
+
+      {onSkip && (
+        <Button variant="ghost" size="sm" color="gray.400" onClick={onSkip}>
+          Verify later
+        </Button>
+      )}
     </Stack>
   );
 }
