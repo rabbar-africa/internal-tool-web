@@ -1,5 +1,6 @@
+import { REPLAY_SAFE } from "@/lib/analytics";
 import { Children, useState, type ReactNode } from "react";
-import { Center, Grid, Skeleton, Stack, Text } from "@chakra-ui/react";
+import { Box, Center, Grid, Skeleton, Stack, Text } from "@chakra-ui/react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { CARD_SHADOW, FAINT_EDGE } from "@/theme/surfaces";
 import { StatCardsGrid } from "@/features/overview/components/dashboard/StatCardsGrid";
@@ -113,11 +114,13 @@ export function OverviewTemplate() {
 
   return (
     <Stack gap="6">
-      <PageHeader
-        title="Dashboard"
-        subtitle={formatPeriod(orgName, data?.period?.from, data?.period?.to)}
-        action={<DashboardFilters onChange={setFilter} />}
-      />
+      <Box className={REPLAY_SAFE}>
+        <PageHeader
+          title="Dashboard"
+          subtitle={formatPeriod(orgName, data?.period?.from, data?.period?.to)}
+          action={<DashboardFilters onChange={setFilter} />}
+        />
+      </Box>
 
       <GettingStartedCard />
 
@@ -130,7 +133,7 @@ export function OverviewTemplate() {
           borderColor={FAINT_EDGE}
           boxShadow={CARD_SHADOW}
         >
-          <Text fontSize="14px" color="gray.400">
+          <Text className={REPLAY_SAFE} fontSize="14px" color="gray.400">
             We couldn&apos;t load your dashboard. Please try again.
           </Text>
         </Center>

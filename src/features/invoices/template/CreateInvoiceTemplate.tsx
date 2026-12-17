@@ -1,3 +1,4 @@
+import { REPLAY_SAFE } from "@/lib/analytics";
 import { LeaveGuardDialog } from "@/components/common/LeaveGuard";
 import {
   Box,
@@ -75,7 +76,7 @@ export function CreateInvoiceTemplate({
           direction={{ base: "column", sm: "row" }}
           gap="3"
         >
-          <Box>
+          <Box className={REPLAY_SAFE}>
             <Text textStyle="h3-bold" color="gray.500">
               {isEdit ? "Edit Invoice" : "New Invoice"}
             </Text>

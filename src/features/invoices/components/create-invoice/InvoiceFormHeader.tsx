@@ -1,3 +1,4 @@
+import { REPLAY_SAFE } from "@/lib/analytics";
 import { useMemo, useState } from "react";
 import { Box, Flex, Grid, IconButton, Stack, Text } from "@chakra-ui/react";
 import type { FormikProps } from "formik";
@@ -109,6 +110,7 @@ export function InvoiceFormHeader({
           <Grid templateColumns="1fr" gap="4">
             <Box>
               <Text
+                className={REPLAY_SAFE}
                 fontSize=".625rem"
                 fontWeight="600"
                 color="gray.300"
@@ -141,6 +143,7 @@ export function InvoiceFormHeader({
                   />
                 </Box>
                 <IconButton
+                  className={REPLAY_SAFE}
                   aria-label="Configure invoice number"
                   variant="ghost"
                   size="sm"

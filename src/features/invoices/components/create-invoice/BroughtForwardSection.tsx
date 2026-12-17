@@ -1,3 +1,4 @@
+import { REPLAY_SAFE } from "@/lib/analytics";
 import { useState } from "react";
 import {
   Box,
@@ -67,7 +68,7 @@ export function BroughtForwardSection({
         gap="3"
         mb={carried.length ? "4" : "0"}
       >
-        <Box>
+        <Box className={REPLAY_SAFE}>
           <Text fontSize="13px" fontWeight="600" color="gray.500">
             Previous Balance
           </Text>
@@ -91,7 +92,7 @@ export function BroughtForwardSection({
       </Flex>
 
       {!customerId && (
-        <Text fontSize="12px" color="gray.300" mt="2">
+        <Text className={REPLAY_SAFE} fontSize="12px" color="gray.300" mt="2">
           Select a customer to see their unpaid invoices.
         </Text>
       )}
@@ -239,7 +240,12 @@ function BringForwardDialog({
                 </Center>
               ) : !candidates.length ? (
                 <Center py="8">
-                  <Text fontSize="13px" color="gray.300" textAlign="center">
+                  <Text
+                    className={REPLAY_SAFE}
+                    fontSize="13px"
+                    color="gray.300"
+                    textAlign="center"
+                  >
                     This customer has no other unpaid invoices to bring forward.
                   </Text>
                 </Center>

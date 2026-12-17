@@ -1,3 +1,4 @@
+import { REPLAY_SAFE } from "@/lib/analytics";
 import { useMemo } from "react";
 import {
   Box,
@@ -146,7 +147,12 @@ export function InvoiceNumberConfigModal({
             <form onSubmit={formik.handleSubmit}>
               <Dialog.Body py="5">
                 <Stack gap="4">
-                  <Text fontSize="13px" color="gray.400" lineHeight="1.6">
+                  <Text
+                    className={REPLAY_SAFE}
+                    fontSize="13px"
+                    color="gray.400"
+                    lineHeight="1.6"
+                  >
                     Set how invoice numbers are generated. These preferences are
                     saved to your organization and used across all invoices.
                   </Text>

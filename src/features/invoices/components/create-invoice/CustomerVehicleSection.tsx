@@ -1,3 +1,4 @@
+import { REPLAY_SAFE } from "@/lib/analytics";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useState } from "react";
 import { Box, Flex, Stack, Text } from "@chakra-ui/react";
@@ -124,6 +125,7 @@ export function CustomerVehicleSection({
             rounded="md"
           >
             <Text
+              className={REPLAY_SAFE}
               fontSize="11px"
               fontWeight="600"
               color="gray.300"
@@ -172,7 +174,7 @@ export function CustomerVehicleSection({
             borderStyle="dashed"
             rounded="md"
           >
-            <Text fontSize="13px" color="gray.200">
+            <Text className={REPLAY_SAFE} fontSize="13px" color="gray.200">
               Billing address will appear here
             </Text>
           </Flex>

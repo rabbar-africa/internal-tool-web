@@ -1,3 +1,4 @@
+import { REPLAY_SAFE } from "@/lib/analytics";
 import { PlanFeatureNotice } from "@/features/billing/components/PlanLock";
 import { usePlanAccess } from "@/features/billing/hooks/usePlanAccess";
 import { useState } from "react";
@@ -246,14 +247,19 @@ export function InvoiceFooter({
           borderBottomWidth="1px"
           borderColor="gray.75"
         >
-          <Text fontSize="13px" fontWeight="600" color="gray.500">
+          <Text
+            className={REPLAY_SAFE}
+            fontSize="13px"
+            fontWeight="600"
+            color="gray.500"
+          >
             {isQuote ? "Quote Summary" : "Invoice Summary"}
           </Text>
         </Box>
 
         <Stack gap="0" px="4" py="3">
           <Flex justify="space-between" align="center" py="2">
-            <Text fontSize="13px" color="gray.400">
+            <Text className={REPLAY_SAFE} fontSize="13px" color="gray.400">
               Subtotal
             </Text>
             <Text fontSize="13px" color="gray.500" fontWeight="500">
@@ -262,7 +268,12 @@ export function InvoiceFooter({
           </Flex>
 
           <Flex justify="space-between" align="center" py="2" gap="4">
-            <Text fontSize="13px" color="gray.400" flexShrink={0}>
+            <Text
+              className={REPLAY_SAFE}
+              fontSize="13px"
+              color="gray.400"
+              flexShrink={0}
+            >
               Discount (₦)
             </Text>
             <Box w="120px">
@@ -351,7 +362,12 @@ export function InvoiceFooter({
             px="4"
             rounded="md"
           >
-            <Text fontSize="14px" fontWeight="700" color="gray.500">
+            <Text
+              className={REPLAY_SAFE}
+              fontSize="14px"
+              fontWeight="700"
+              color="gray.500"
+            >
               Total
             </Text>
             <Text
@@ -364,7 +380,12 @@ export function InvoiceFooter({
           </Flex>
 
           {total < 0 && (
-            <Text fontSize="12px" color="red.400" mt="2">
+            <Text
+              className={REPLAY_SAFE}
+              fontSize="12px"
+              color="red.400"
+              mt="2"
+            >
               {NEGATIVE_TOTAL_MESSAGE}
             </Text>
           )}

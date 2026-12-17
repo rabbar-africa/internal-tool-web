@@ -3,13 +3,14 @@ import { env } from "@/shared/constants/env";
 import { getToken } from "@/utils/persistToken";
 import { analyticsEnabled, analyticsEnvironment } from "./config";
 import type { AnalyticsEventMap, AnalyticsEventName } from "./events";
-import { isSignupPath } from "./paths";
-import { REPLAY_BLOCK, scrubReplayText } from "./privacy";
+import { isRecordedAppPath, isSignupPath } from "./paths";
+import { REPLAY_BLOCK, scrubReplayAttribute, scrubReplayText } from "./privacy";
 import { scrubEvent } from "./url-scrub";
 
 /**
- * PostHog: what people do in the app, and recordings of signup. The only
- * place that touches posthog-js; the rest of the app calls `track`.
+ * PostHog: what people do in the app, and recordings of signup and
+ * of a new business's first days. The only place that touches posthog-js; the
+ * rest of the app calls `track`.
  *
  * It runs for everyone, whatever they chose in the cookie banner (product
  * decision, Dec 2026, meant to be temporary: too many new owners get stuck).
@@ -17,9 +18,12 @@ import { scrubEvent } from "./url-scrub";
  * memory and gone on reload. The privacy policy says both ("How the app is
  * used"); keep it true. Cookies here would need the banner to ask first.
  *
- * Recordings cover the signup page only.
+ * Recordings cover the signup page and, for a business in its first days, the
+ * few pages in paths.ts. What they show is decided in privacy.ts.
  */
 let recording = false;
+/** The page inside the app being recorded, "" for none. */
+let recordedAppPath = "";
 let client: PostHog | null = null;
 let loading = false;
 let lastViewed = "";
@@ -84,6 +88,7 @@ async function load(userId?: string) {
         maskAllInputs: true,
         maskTextSelector: "*",
         maskTextFn: scrubReplayText,
+        maskAttributeFn: scrubReplayAttribute,
         blockClass: REPLAY_BLOCK,
         // maskAllInputs misses these: they'd give away the file's name.
         blockSelector: 'input[type="file"]',
@@ -113,7 +118,8 @@ async function load(userId?: string) {
 function applyRecording() {
   const posthog = client;
   if (!posthog) return;
-  const wanted = isSignupPath(window.location.pathname);
+  const { pathname } = window.location;
+  const wanted = isSignupPath(pathname) || pathname === recordedAppPath;
   if (wanted === recording) return;
   recording = wanted;
   safely(() =>
@@ -121,12 +127,25 @@ function applyRecording() {
   );
 }
 
+/**
+ * Records the page now on screen, until they leave it. Called once that page
+ * is drawn, not when the address changes: the page before it (a customer
+ * list) would otherwise be in the first picture.
+ */
+export function recordAppPage() {
+  const { pathname } = window.location;
+  if (!isRecordedAppPath(pathname)) return;
+  recordedAppPath = pathname;
+  applyRecording();
+}
+
 function onPlaceChange() {
+  const { pathname, href } = window.location;
+  if (pathname !== recordedAppPath) recordedAppPath = "";
   // Signed in, identifyUser loads it, once it's known who they are.
   if (!getToken().accessToken) void load();
   applyRecording();
 
-  const { pathname, href } = window.location;
   if (pathname === lastViewed) return;
   lastViewed = pathname;
   // The address as it is now: this may run after they've moved on.
@@ -184,6 +203,8 @@ export function identifyBusiness(business: {
 /** On sign-out, so the next person on this device isn't taken for this one. */
 export function forgetUser() {
   waiting = [];
+  recordedAppPath = "";
+  applyRecording();
   const posthog = client;
   if (posthog) safely(() => posthog.reset());
 }

@@ -1,3 +1,4 @@
+import { REPLAY_SAFE } from "@/lib/analytics";
 import {
   Box,
   Button,
@@ -44,7 +45,7 @@ export function PickInvoiceDialog({
         <Dialog.Positioner>
           <Dialog.Content maxW="480px" mx="4">
             <Dialog.Header>
-              <Stack gap="1">
+              <Stack gap="1" className={REPLAY_SAFE}>
                 <Dialog.Title>
                   <Text textStyle="large-bold" color="gray.500">
                     Which invoice is being paid?

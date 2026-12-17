@@ -1,3 +1,4 @@
+import { REPLAY_SAFE } from "@/lib/analytics";
 import { usePermissions } from "@/hooks/usePermissions";
 import { memo, useCallback, useMemo, useRef, useState } from "react";
 import {
@@ -42,6 +43,7 @@ const COL_WIDTHS = "36px 1fr 90px 130px 80px 100px 36px";
 function TableHeader() {
   return (
     <Grid
+      className={REPLAY_SAFE}
       templateColumns={COL_WIDTHS}
       gap="2"
       px="4"
@@ -251,7 +253,7 @@ const LineItemRow = memo(function LineItemRow({
         borderColor="gray.100"
       >
         <Box bg="primary.50" color="primary.500" px="2.5" py="1" rounded="full">
-          <Text fontSize="12px" fontWeight="600">
+          <Text className={REPLAY_SAFE} fontSize="12px" fontWeight="600">
             Item {idx + 1}
           </Text>
         </Box>

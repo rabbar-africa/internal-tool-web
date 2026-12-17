@@ -3,7 +3,7 @@ import { Box, Button, Flex, IconButton, Stack, Text } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import { XIcon } from "@/assets/custom";
 import { CheckLine } from "@/assets/custom/LineIcons";
-import { track } from "@/lib/analytics";
+import { REPLAY_SAFE, track } from "@/lib/analytics";
 import { CARD_SHADOW, FAINT_DIVIDER, FAINT_EDGE } from "@/theme/surfaces";
 import {
   useGettingStarted,
@@ -26,6 +26,7 @@ export function GettingStartedCard() {
 
   return (
     <Box
+      className={REPLAY_SAFE}
       bg="white"
       rounded="18px"
       borderWidth="1px"
