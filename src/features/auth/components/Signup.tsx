@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Box, Center, Spinner, Text } from "@chakra-ui/react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Head } from "@/components/seo/head";
+import { analyticsEnabled, track, type SignupStep } from "@/lib/analytics";
 import { billingService } from "@/features/billing/api/service";
+import { PRIVACY_URL } from "@/shared/constants/legal";
 import { RouteConstants } from "@/shared/constants/routes";
 import { readSignupPlan, signupPlanName } from "../utils/signup-plan";
 import { SignupStepper } from "./signup/SignupStepper";
@@ -18,6 +20,14 @@ const STEPS = [
   { id: 4, label: "Address" },
 ];
 
+/** The steps as analytics names them, in the order of STEPS. */
+const STEP_EVENTS: SignupStep[] = [
+  "company",
+  "verify_email",
+  "bank",
+  "address",
+];
+
 export function Signup() {
   const [step, setStep] = useState(1);
   const [ownerEmail, setOwnerEmail] = useState("");
@@ -28,6 +38,13 @@ export function Signup() {
   const [openingPayment, setOpeningPayment] = useState(false);
   const stepperRef = useRef<HTMLDivElement>(null);
   const prevStep = useRef(step);
+
+  useEffect(() => {
+    track("signup_step_viewed", { step: STEP_EVENTS[step - 1] });
+  }, [step]);
+
+  const leaveStep = (skipped: boolean) =>
+    track("signup_step_completed", { step: STEP_EVENTS[step - 1], skipped });
 
   // Bring the stepper back into view when the step changes. Without this,
   // tapping Continue at the bottom of the long first step lands the user
@@ -61,6 +78,11 @@ export function Signup() {
     // Straight on to pay for the plan they picked. Paystack sends them back
     // to the billing page, which shows how the payment went.
     setOpeningPayment(true);
+    track("checkout_started", {
+      plan: plan.planTier,
+      interval: plan.billingInterval,
+      source: "signup",
+    });
     try {
       const result = await billingService.checkout(plan);
       if (result.status === "redirect") {
@@ -139,6 +161,7 @@ export function Signup() {
           {step === 1 && (
             <OrganizationStep
               onCompleted={(email) => {
+                leaveStep(false);
                 setOwnerEmail(email);
                 setStep(2);
               }}
@@ -147,14 +170,26 @@ export function Signup() {
           {step === 2 && (
             <VerifyEmailStep
               email={ownerEmail}
-              onCompleted={() => setStep(3)}
-              onSkip={() => setStep(3)}
+              onCompleted={() => {
+                leaveStep(false);
+                setStep(3);
+              }}
+              onSkip={() => {
+                leaveStep(true);
+                setStep(3);
+              }}
             />
           )}
           {step === 3 && (
             <BankAccountStep
-              onCompleted={() => setStep(4)}
-              onSkip={() => setStep(4)}
+              onCompleted={() => {
+                leaveStep(false);
+                setStep(4);
+              }}
+              onSkip={() => {
+                leaveStep(true);
+                setStep(4);
+              }}
             />
           )}
           {step === 4 &&
@@ -167,8 +202,14 @@ export function Signup() {
               </Center>
             ) : (
               <AddressStep
-                onCompleted={() => void finish()}
-                onSkip={() => void finish()}
+                onCompleted={() => {
+                  leaveStep(false);
+                  void finish();
+                }}
+                onSkip={() => {
+                  leaveStep(true);
+                  void finish();
+                }}
               />
             ))}
         </Box>
@@ -183,6 +224,28 @@ export function Signup() {
             Already have an account?{" "}
             <Text color="primary.300" fontWeight="600" asChild>
               <Link to={RouteConstants.auth.login.path}>Sign in</Link>
+            </Text>
+          </Text>
+        )}
+
+        {analyticsEnabled() && (
+          <Text
+            fontSize="0.75rem"
+            lineHeight="1.6"
+            textAlign="center"
+            mt="1.5rem"
+            color="gray.300"
+          >
+            We record how this page is used, to see where people get stuck. What
+            you type is hidden.{" "}
+            <Text as="span" textDecoration="underline" asChild>
+              <a
+                href={`${PRIVACY_URL}#app-usage`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Learn more
+              </a>
             </Text>
           </Text>
         )}

@@ -3,6 +3,7 @@ import { Box, Button, Flex, IconButton, Stack, Text } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import { XIcon } from "@/assets/custom";
 import { CheckLine } from "@/assets/custom/LineIcons";
+import { track } from "@/lib/analytics";
 import { CARD_SHADOW, FAINT_DIVIDER, FAINT_EDGE } from "@/theme/surfaces";
 import {
   useGettingStarted,
@@ -91,7 +92,13 @@ export function GettingStartedCard() {
           variant="ghost"
           size="sm"
           color="gray.500"
-          onClick={dismiss}
+          onClick={() => {
+            track("getting_started_closed", {
+              done: doneCount,
+              total: steps.length,
+            });
+            dismiss();
+          }}
           flexShrink={0}
         >
           <XIcon boxSize="4" />
@@ -192,6 +199,7 @@ function StepRow({
           variant={isNext && !waiting ? undefined : "outline"}
           disabled={waiting}
           onClick={() => {
+            track("getting_started_step_clicked", { step: step.key });
             if (step.to) navigate(step.to);
             else if (step.pick) onPick();
           }}

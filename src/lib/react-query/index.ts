@@ -1,3 +1,4 @@
+import { track, type PlainEventName } from "@/lib/analytics";
 import { toaster } from "@/components/ui/toaster";
 import {
   getErrorMessage,
@@ -32,6 +33,8 @@ import type { AxiosError } from "axios";
 export type MutationMeta = {
   successMessage?: string;
   errorMessage?: string;
+  /** Counted in PostHog when this succeeds, e.g. "invoice_created". */
+  event?: PlainEventName;
   /** Each inner array is one query key, e.g. [['contacts'], ['clients', id]] */
   invalidatesQueryKeys?: readonly (readonly unknown[])[];
   /**
@@ -115,6 +118,8 @@ export const queryClient = new QueryClient({
         dropUnshown(queryClient, deletedIds);
       }
 
+      if (mutation.meta?.event) track(mutation.meta.event);
+
       if (mutation.meta?.successMessage) {
         toaster.create({
           description: mutation.meta?.successMessage,
@@ -141,6 +146,12 @@ export const queryClient = new QueryClient({
 
       // Refused by the plan: say why, and offer the way out if there is one.
       const planLock = getPlanLock(error);
+      if (planLock) {
+        track("plan_limit_reached", {
+          code: planLock.code,
+          can_upgrade: planLock.canUpgrade,
+        });
+      }
       toaster.create({
         description: denied
           ? PERMISSION_DENIED_MESSAGE

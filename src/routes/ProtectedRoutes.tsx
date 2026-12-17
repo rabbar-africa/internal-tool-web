@@ -5,6 +5,7 @@ import {
   useGetCurrentSubscriptionQuery,
   useGetCurrentUserQuery,
 } from "@/features/auth/api";
+import { forgetUser } from "@/lib/analytics";
 import { RouteConstants } from "@/shared/constants/routes";
 import { getToken, removeToken } from "@/utils/persistToken";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
@@ -40,6 +41,7 @@ export default function ProtectedRoutes() {
 
   if (isError) {
     removeToken();
+    forgetUser();
 
     return (
       <Navigate

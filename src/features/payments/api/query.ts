@@ -42,6 +42,7 @@ export const useCreatePaymentMutation = () => {
   return useMutation({
     mutationFn: (payload: CreatePaymentPayload) => createPayment(payload),
     meta: {
+      event: "payment_recorded",
       successMessage: "Payment recorded successfully",
       invalidatesQueryKeys: invalidates.paymentCreated,
     },

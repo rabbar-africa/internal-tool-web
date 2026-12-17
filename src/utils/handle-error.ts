@@ -4,7 +4,7 @@
  */
 export function getPlanLock(
   error: any,
-): { message: string; canUpgrade: boolean } | null {
+): { code: string; message: string; canUpgrade: boolean } | null {
   const { status, data } = error?.response ?? {};
   if (
     status !== 402 ||
@@ -13,7 +13,11 @@ export function getPlanLock(
   ) {
     return null;
   }
-  return { message: data.message, canUpgrade: Boolean(data.canUpgrade) };
+  return {
+    code: data.code,
+    message: data.message,
+    canUpgrade: Boolean(data.canUpgrade),
+  };
 }
 
 /**

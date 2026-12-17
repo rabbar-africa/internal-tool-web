@@ -63,6 +63,7 @@ export const useCreateInvoiceMutation = () => {
       }),
 
     meta: {
+      event: "invoice_created",
       successMessage: "Invoice created successfully",
       invalidatesQueryKeys: invalidates.invoiceCreated,
     },
@@ -183,6 +184,7 @@ export const useCollectInvoicePaymentMutation = () =>
       payload: CollectInvoicePaymentPayload;
     }) => collectInvoicePayment(id, payload),
     meta: {
+      event: "payment_recorded",
       successMessage: "Payment recorded successfully",
       // One payment can settle several invoices across different job cards.
       invalidatesQueryKeys: invalidates.paymentCreated,

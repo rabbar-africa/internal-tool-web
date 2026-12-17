@@ -34,6 +34,7 @@ export const useCreateInspectionMutation = () =>
   useMutation({
     mutationFn: (data: InspectionPayload) => createInspection(data),
     meta: {
+      event: "inspection_created",
       successMessage: "Inspection created successfully",
       invalidatesQueryKeys: invalidates.inspectionCreated,
     },

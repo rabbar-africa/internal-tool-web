@@ -6,6 +6,7 @@ import { NavBar } from "./NavBar";
 import SectionLoader from "../common/SectionLoader";
 import { BillingBanner } from "@/features/billing/components/BillingBanner";
 import { BusinessDeletionBanner } from "@/features/settings/components/delete-business/BusinessDeletionBanner";
+import { AppAnalytics } from "@/lib/analytics/AppAnalytics";
 import { VerifyEmailBanner } from "@/features/auth/components/VerifyEmailBanner";
 
 export function AppLayout({ children }: { children: ReactNode }) {
@@ -14,6 +15,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <Box height="100dvh" display="flex" flexDirection="column" bg="#F7F7F7">
+      <AppAnalytics />
       <Flex flex="1" overflow="hidden">
         {/* Desktop sidebar — hidden on mobile */}
         <Box display={{ base: "none", lg: "block" }}>

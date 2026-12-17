@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { pixelEnabled, signupMarketing } from "@/lib/meta-pixel";
 import { readConsent } from "@/lib/consent";
+import { REPLAY_BLOCK, REPLAY_MASK, track } from "@/lib/analytics";
 import {
   Box,
   Button,
@@ -165,6 +166,7 @@ export function OrganizationStep({ onCompleted }: OrganizationStepProps) {
         const refusal = signupError(getErrorMessage(error), {
           hasPromo: Boolean(payload.promoCode),
         });
+        track("signup_failed", { field: refusal.field ?? "other" });
         if (refusal.field === "promoCode") setShowPromo(true);
         if (refusal.field) setFieldError(refusal.field, refusal.message);
         setSubmitError({
@@ -310,6 +312,7 @@ export function OrganizationStep({ onCompleted }: OrganizationStepProps) {
                 >
                   {logoPreview ? (
                     <Image
+                      className={REPLAY_BLOCK}
                       src={logoPreview}
                       alt="Logo preview"
                       w="full"
@@ -358,7 +361,11 @@ export function OrganizationStep({ onCompleted }: OrganizationStepProps) {
                       </Button>
                     )}
                   </Flex>
-                  <Text fontSize="11px" color="gray.300">
+                  <Text
+                    fontSize="11px"
+                    color="gray.300"
+                    className={logoFile ? REPLAY_MASK : undefined}
+                  >
                     {logoFile
                       ? logoFile.name
                       : "PNG, JPG, SVG or WEBP. Shown on invoices."}
