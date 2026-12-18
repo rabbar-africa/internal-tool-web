@@ -1,7 +1,11 @@
 import type { PostHog } from "posthog-js";
 import { env } from "@/shared/constants/env";
 import { getToken } from "@/utils/persistToken";
-import { analyticsEnabled, analyticsEnvironment } from "./config";
+import {
+  ANALYTICS_APP,
+  analyticsEnabled,
+  analyticsEnvironment,
+} from "./config";
 import type { AnalyticsEventMap, AnalyticsEventName } from "./events";
 import { isRecordedAppPath, isSignupPath } from "./paths";
 import { REPLAY_BLOCK, scrubReplayAttribute, scrubReplayText } from "./privacy";
@@ -98,6 +102,7 @@ async function load(userId?: string) {
       before_send: (event) => {
         if (!event) return null;
         const scrubbed = scrubEvent(event);
+        scrubbed.properties.app = ANALYTICS_APP;
         scrubbed.properties.environment = analyticsEnvironment();
         return scrubbed;
       },

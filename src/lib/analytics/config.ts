@@ -19,6 +19,12 @@ export function recordsBusiness(createdAt: string | undefined) {
 }
 
 /**
+ * Sent with every event as `app`. The PostHog project may be shared with other
+ * products later: filter on this to see this app's events and recordings only.
+ */
+export const ANALYTICS_APP = "rabbar-web-app";
+
+/**
  * Sent with every event, so production charts can leave out staging and local
  * work. Read from the address, not an env var someone can forget to set.
  */
