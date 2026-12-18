@@ -1,4 +1,5 @@
 import { leaveToSignIn, signOut } from "@/utils/session";
+import { identifyUser, track } from "@/lib/analytics";
 import { trackRegistration } from "@/lib/meta-pixel";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { authService } from "./service";
@@ -19,6 +20,7 @@ export function useLoginMutation() {
     mutationFn: (credentials: LoginCredentials) =>
       authService.login(credentials),
     onSuccess: (data) => {
+      track("login_succeeded");
       setAccessToken(data.accessToken);
       setRefreshToken(data.refreshToken);
 
@@ -39,6 +41,13 @@ export function useRegisterMutation() {
         email: data.user.email ?? payload.ownerEmail,
         phone: payload.ownerPhone ?? payload.phone,
       });
+      // Names the recording of this signup, so support can find it.
+      identifyUser({
+        id: data.user.id,
+        name: `${payload.ownerFirstName} ${payload.ownerLastName}`.trim(),
+        email: data.user.email ?? payload.ownerEmail,
+      });
+      track("signup_completed");
       // Persist tokens so the optional bank/address steps can call the
       // authenticated /organizations/me/* endpoints.
       setAccessToken(data.accessToken);
@@ -76,6 +85,7 @@ export function useAcceptInviteMutation() {
 export function useVerifyEmailMutation() {
   return useMutation({
     mutationFn: (code: string) => authService.verifyEmail(code),
+    meta: { event: "email_verified" },
   });
 }
 

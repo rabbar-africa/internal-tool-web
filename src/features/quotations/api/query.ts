@@ -68,6 +68,7 @@ export const useCreateQuotationMutation = () =>
   useMutation({
     mutationFn: (payload: CreateQuotationPayload) => createQuotation(payload),
     meta: {
+      event: "quotation_created",
       successMessage: "Quote created",
       invalidatesQueryKeys: invalidates.quotationCreated,
     },

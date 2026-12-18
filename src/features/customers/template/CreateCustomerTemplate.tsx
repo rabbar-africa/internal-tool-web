@@ -1,3 +1,4 @@
+import { REPLAY_SAFE } from "@/lib/analytics";
 import {
   LeaveGuardDialog,
   useLeaveGuard,
@@ -53,7 +54,7 @@ export function CreateCustomerTemplate() {
         direction={{ base: "column", sm: "row" }}
         gap="3"
       >
-        <Box>
+        <Box className={REPLAY_SAFE}>
           <Text textStyle="h3-bold" color="gray.500">
             Add Customer
           </Text>

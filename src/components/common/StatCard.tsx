@@ -1,3 +1,4 @@
+import { REPLAY_SAFE } from "@/lib/analytics";
 import { Box, Card, Flex, Skeleton, Text } from "@chakra-ui/react";
 import type { ReactNode } from "react";
 import { CARD_SHADOW, FAINT_EDGE } from "@/theme/surfaces";
@@ -38,6 +39,7 @@ export function StatCard({
         <Flex align="flex-start" justify="space-between">
           <Box flex="1" minW="0">
             <Text
+              className={REPLAY_SAFE}
               fontSize="12px"
               fontWeight="500"
               color="gray.300"

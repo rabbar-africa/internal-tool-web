@@ -1,3 +1,4 @@
+import { REPLAY_SAFE } from "@/lib/analytics";
 import { Box, Flex, type BoxProps } from "@chakra-ui/react";
 import type { ReactNode } from "react";
 import { CARD_SHADOW, FAINT_EDGE } from "@/theme/surfaces";
@@ -34,7 +35,7 @@ export function DashboardCard({
     >
       {(title || action) && (
         <Flex justify="space-between" align="flex-start" gap="3" mb="4">
-          <Box minW="0">
+          <Box minW="0" className={REPLAY_SAFE}>
             {title && (
               <Box
                 as="h3"

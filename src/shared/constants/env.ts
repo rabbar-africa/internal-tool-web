@@ -14,4 +14,12 @@ export const env = {
    * visitor accepts cookies. Unset: no Pixel.
    */
   META_PIXEL_ID: import.meta.env.VITE_META_PIXEL_ID as string | undefined,
+  /**
+   * PostHog project key (it can only send, so it's safe in the browser).
+   * Unset: no analytics and no recordings. See src/lib/analytics.
+   */
+  POSTHOG_KEY: import.meta.env.VITE_POSTHOG_KEY as string | undefined,
+  /** Must match the PostHog project's region: EU unless set. */
+  POSTHOG_HOST: (import.meta.env.VITE_POSTHOG_HOST ||
+    "https://eu.i.posthog.com") as string,
 };

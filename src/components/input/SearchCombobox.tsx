@@ -1,3 +1,4 @@
+import { REPLAY_SAFE } from "@/lib/analytics";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Box,
@@ -247,13 +248,18 @@ export function SearchCombobox({
               {isLoading ? (
                 <Flex px="3" py="4" align="center" gap="2">
                   <Spinner size="sm" color="primary.400" />
-                  <Text fontSize="13px" color="gray.300">
+                  <Text
+                    className={REPLAY_SAFE}
+                    fontSize="13px"
+                    color="gray.300"
+                  >
                     Searching...
                   </Text>
                 </Flex>
               ) : (
                 <>
                   <Combobox.Empty
+                    className={REPLAY_SAFE}
                     px="3"
                     py="3"
                     fontSize="13px"
@@ -312,6 +318,7 @@ export function SearchCombobox({
                       }}
                     >
                       <Text
+                        className={REPLAY_SAFE}
                         fontSize="13px"
                         color="primary.400"
                         fontWeight="500"

@@ -1,3 +1,4 @@
+import { REPLAY_SAFE } from "@/lib/analytics";
 import { useEffect } from "react";
 import {
   Box,
@@ -98,7 +99,7 @@ interface CustomerFormProps {
 
 function sectionHeader(num: number, title: string, subtitle?: string) {
   return (
-    <HStack gap="2">
+    <HStack gap="2" className={REPLAY_SAFE}>
       <Flex
         w="8"
         h="8"

@@ -1,3 +1,4 @@
+import { REPLAY_SAFE } from "@/lib/analytics";
 import { useEffect, useMemo, useState } from "react";
 import { matchPath } from "@/utils/navigation";
 import { useLocation, useNavigate } from "react-router";
@@ -232,6 +233,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       width={collapsed ? "56px" : "240px"}
       minW={collapsed ? "56px" : "240px"}
       height="100%"
+      className={REPLAY_SAFE}
       maxH={mobile ? "unset" : "100vh"}
       bg="primary.500"
       display="flex"

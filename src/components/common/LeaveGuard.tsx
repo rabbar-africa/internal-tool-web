@@ -1,3 +1,4 @@
+import { REPLAY_SAFE } from "@/lib/analytics";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Button,
@@ -152,7 +153,12 @@ export function LeaveGuardDialog({
       <Portal>
         <Dialog.Backdrop />
         <Dialog.Positioner>
-          <Dialog.Content maxW="34rem" mx="4" rounded="2xl">
+          <Dialog.Content
+            className={REPLAY_SAFE}
+            maxW="34rem"
+            mx="4"
+            rounded="2xl"
+          >
             <Dialog.Header borderBottomWidth="1px" borderColor="gray.75" py="5">
               <Dialog.Title>
                 <Text fontSize="20px" fontWeight="600" color="black">

@@ -58,6 +58,7 @@ export const useCreateCustomerMutation = () => {
     mutationFn: (payload: CreateCustomerPayload) => createCustomer(payload),
 
     meta: {
+      event: "customer_created",
       successMessage: "Customer created successfully",
       invalidatesQueryKeys: invalidates.customerCreated,
     },

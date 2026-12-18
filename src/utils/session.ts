@@ -1,4 +1,5 @@
 import Axios from "axios";
+import { forgetUser } from "@/lib/analytics";
 import { env } from "@/shared/constants/env";
 import { RouteConstants } from "@/shared/constants/routes";
 import { getToken, removeToken } from "./persistToken";
@@ -63,6 +64,7 @@ export function takeSignOutReason(): string | null {
 export function leaveToSignIn(reason?: unknown) {
   rememberSignOutReason(reason);
   removeToken();
+  forgetUser();
   window.location.replace(RouteConstants.auth.login.path);
 }
 
@@ -79,6 +81,7 @@ export async function endThisSession() {
     ]);
   }
   removeToken();
+  forgetUser();
 }
 
 /** Log out of this device, then sign-in. */

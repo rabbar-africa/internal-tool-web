@@ -63,6 +63,7 @@ export const useCreateJobCardMutation = () =>
         return res.meta?.total;
       }),
     meta: {
+      event: "job_card_created",
       successMessage: "Job card created successfully",
       invalidatesQueryKeys: invalidates.jobCardCreated,
     },
