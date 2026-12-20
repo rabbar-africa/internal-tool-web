@@ -10,6 +10,7 @@ import {
   getVehicleInspectionHistory,
   summarizeInspectionNotes,
   updateInspection,
+  type InspectionPhotoUpload,
 } from "./service";
 import type { InspectionPayload } from "../components/generate-inspection/inspection-form.types";
 import type {
@@ -32,7 +33,13 @@ export const useGetAllInspectionsQuery = (
 
 export const useCreateInspectionMutation = () =>
   useMutation({
-    mutationFn: (data: InspectionPayload) => createInspection(data),
+    mutationFn: ({
+      data,
+      photos,
+    }: {
+      data: InspectionPayload;
+      photos?: InspectionPhotoUpload;
+    }) => createInspection(data, photos),
     meta: {
       event: "inspection_created",
       successMessage: "Inspection created successfully",
@@ -45,10 +52,12 @@ export const useUpdateInspectionMutation = () =>
     mutationFn: ({
       id,
       data,
+      photos,
     }: {
       id: string;
       data: Partial<InspectionPayload>;
-    }) => updateInspection(id, data),
+      photos?: InspectionPhotoUpload;
+    }) => updateInspection(id, data, photos),
     meta: {
       successMessage: "Inspection updated successfully",
       invalidatesQueryKeys: invalidates.inspection,

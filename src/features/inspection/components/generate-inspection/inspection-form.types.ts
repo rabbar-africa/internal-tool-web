@@ -18,6 +18,14 @@ export type ChecklistAnswers = Record<
   { status: ChecklistItemStatus; notes: string }
 >;
 
+/** A photo picked on this device, made smaller, waiting to be saved. */
+export interface NewPhoto {
+  id: number;
+  file: File;
+  /** Object URL for the tile; revoked when it is removed or the form closes. */
+  preview: string;
+}
+
 export interface InspectionFormValues {
   // Selection state
   clientId: string;
@@ -32,8 +40,10 @@ export interface InspectionFormValues {
   vehicleColor: string;
   /** Odometer reading in km, as typed; "" for none. */
   mileage: string;
-  /** Addresses of uploaded photos of the vehicle. */
+  /** Addresses of photos already saved with the inspection, kept in order. */
   photos: string[];
+  /** Photos picked but not yet sent: they go with the inspection on save. */
+  newPhotos: NewPhoto[];
   findings: Finding[];
   additionalNotes: string;
   inspectionDate: string;

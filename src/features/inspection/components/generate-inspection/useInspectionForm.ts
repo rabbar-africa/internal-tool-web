@@ -44,6 +44,7 @@ const initialValues: InspectionFormValues = {
   vehicleColor: "",
   mileage: "",
   photos: [],
+  newPhotos: [],
   findings: [{ ...EMPTY_FINDING }],
   additionalNotes: "",
   inspectionDate: new Date().toISOString().split("T")[0],
@@ -95,7 +96,14 @@ const buildValidationSchema = (isEdit: boolean) =>
     ),
     photos: Yup.array()
       .of(Yup.string())
-      .max(MAX_INSPECTION_PHOTOS, `Up to ${MAX_INSPECTION_PHOTOS} photos`),
+      .test(
+        "photo-count",
+        `Up to ${MAX_INSPECTION_PHOTOS} photos`,
+        (photos, context) =>
+          (photos?.length ?? 0) +
+            ((context.parent as InspectionFormValues).newPhotos?.length ?? 0) <=
+          MAX_INSPECTION_PHOTOS,
+      ),
     inspectionDate: Yup.string().required("Inspection date is required"),
     findings: Yup.array()
       .of(findingSchema)
@@ -128,8 +136,10 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
   const { mutateAsync: updateInspection, isPending: isUpdating } =
     useUpdateInspectionMutation();
   const isSubmitting = isCreating || isUpdating;
-  // Photos still uploading: saving now would leave them off the inspection.
-  const [uploadingPhotos, setUploadingPhotos] = useState(0);
+  // Photos still being made smaller: saving now would leave them off.
+  const [preparingPhotos, setPreparingPhotos] = useState(0);
+  // How far the new photos have uploaded while saving (0–100), else null.
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
   // Only fetched in edit mode (query is disabled when id is empty).
   const inspectionQuery = useGetInspectionByIdQuery(isEdit ? id : "");
@@ -167,8 +177,8 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
     [isEdit],
   );
 
-  const uploadingRef = useRef(0);
-  uploadingRef.current = uploadingPhotos;
+  const preparingRef = useRef(0);
+  preparingRef.current = preparingPhotos;
 
   // "Leave this inspection?" (LeaveGuard), released once it's saved.
   const releaseRef = useRef<() => void>(() => undefined);
@@ -176,9 +186,9 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
     initialValues,
     validationSchema,
     onSubmit: async (values) => {
-      if (uploadingRef.current > 0) {
+      if (preparingRef.current > 0) {
         toaster.create({
-          description: "Wait for the photos to finish uploading, then save.",
+          description: "Wait for the photos to be ready, then save.",
           type: "info",
         });
         return;
@@ -200,6 +210,7 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
           : isEdit
             ? null
             : undefined,
+        // The saved photos to keep, in order; new ones are sent with it.
         photos: values.photos,
         findings: values.findings,
         // Untouched catalog items are left out — the backend defaults the rest
@@ -208,15 +219,35 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
         ...(values.advisory ? { advisory: values.advisory } : {}),
       };
 
+      // One request: the API stores the photos and saves the inspection
+      // together, so a photo that fails leaves nothing half saved.
+      const photos = values.newPhotos.length
+        ? {
+            files: values.newPhotos.map((p) => p.file),
+            onProgress: setUploadProgress,
+          }
+        : undefined;
+
       if (isEdit) {
-        await updateInspection({ id, data: payload });
+        try {
+          await updateInspection({ id, data: payload, photos });
+        } finally {
+          setUploadProgress(null);
+        }
         releaseRef.current();
         navigate(RouteConstants.inspection.inspectionDetails.generate({ id }));
         return;
       }
 
-      const response = await createInspection(payload);
-      const created = (response?.data ?? response) as { id?: string };
+      let response: unknown;
+      try {
+        response = await createInspection({ data: payload, photos });
+      } finally {
+        setUploadProgress(null);
+      }
+      const created = ((response as { data?: unknown })?.data ?? response) as {
+        id?: string;
+      };
       releaseRef.current();
       if (created?.id) {
         navigate(
@@ -259,6 +290,7 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
           ? String(inspection.vehicleMileage)
           : "",
       photos: inspection.photos ?? [],
+      newPhotos: [],
       findings: inspection.findings?.length
         ? inspection.findings.map((f) => ({
             component: f.component,
@@ -276,6 +308,17 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
     setHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inspection, isEdit, hydrated]);
+
+  // Each saved photo's small copy, for the tiles: twelve full photos would
+  // be a lot to load on mobile data just to edit the inspection.
+  const savedThumbnails = useMemo(() => {
+    const thumbs: Record<string, string> = {};
+    inspection?.photos?.forEach((url, i) => {
+      const thumb = inspection.photoThumbnails?.[i];
+      if (thumb) thumbs[url] = thumb;
+    });
+    return thumbs;
+  }, [inspection]);
 
   const { data: vehiclesData, isLoading: vehiclesLoading } =
     useGetVehiclesByClientQuery(formik.values.clientId);
@@ -480,7 +523,8 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
       Boolean(
         formik.values.clientId ||
         formik.values.vehicleId ||
-        formik.values.photos.length,
+        formik.values.photos.length ||
+        formik.values.newPhotos.length,
       ),
   });
   releaseRef.current = leaveGuard.release;
@@ -489,8 +533,10 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
     leaveGuard,
     formik,
     isSubmitting,
-    uploadingPhotos,
-    setUploadingPhotos,
+    preparingPhotos,
+    setPreparingPhotos,
+    uploadProgress,
+    savedThumbnails,
     mode,
     isEdit,
     // Keep the form unmounted until hydration is applied (see the hydration

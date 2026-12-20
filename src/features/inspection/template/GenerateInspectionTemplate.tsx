@@ -26,8 +26,14 @@ export function GenerateInspectionTemplate({
   mode?: "create" | "edit";
 }) {
   const form = useInspectionForm({ mode });
-  const { formik, isSubmitting, isEdit, isLoadingInspection, uploadingPhotos } =
-    form;
+  const {
+    formik,
+    isSubmitting,
+    isEdit,
+    isLoadingInspection,
+    preparingPhotos,
+    uploadProgress,
+  } = form;
 
   if (isLoadingInspection) {
     return <SectionLoader />;
@@ -76,13 +82,15 @@ export function GenerateInspectionTemplate({
               bg="primary.300"
               color="white"
               size="lg"
-              loading={isSubmitting || uploadingPhotos > 0}
+              loading={isSubmitting || preparingPhotos > 0}
               loadingText={
-                uploadingPhotos > 0
-                  ? "Uploading photos..."
-                  : isEdit
-                    ? "Saving..."
-                    : "Creating..."
+                preparingPhotos > 0
+                  ? "Preparing photos..."
+                  : uploadProgress !== null && uploadProgress < 100
+                    ? `Uploading photos ${uploadProgress}%`
+                    : isEdit
+                      ? "Saving..."
+                      : "Creating..."
               }
               _hover={{ bg: "primary.400" }}
             >
