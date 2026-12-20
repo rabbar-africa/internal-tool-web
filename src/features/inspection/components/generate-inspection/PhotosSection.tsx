@@ -13,7 +13,7 @@ import {
 import { CameraIcon, PlusIcon, XIcon } from "@/assets/custom";
 import { toaster } from "@/components/ui";
 import { getErrorMessage } from "@/utils/handle-error";
-import { photoThumbnail } from "@/utils/cloudinary-image";
+import { photoThumbnail } from "@/utils/photo-url";
 import { shrinkImage } from "@/utils/shrink-image";
 import { uploadInspectionPhoto } from "../../api/service";
 import { MAX_INSPECTION_PHOTOS } from "../../constants/limits";
@@ -46,6 +46,9 @@ export function PhotosSection({ form }: { form: InspectionFormApi }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<Pending[]>([]);
   const nextId = useRef(0);
+  // Thumbnails of the photos uploaded here; a photo loaded with the
+  // inspection shows itself, which is fine for a handful.
+  const [thumbs, setThumbs] = useState<Record<string, string>>({});
 
   // Uploads finish one by one, before the form re-renders: each adds to the
   // latest list, not the one this render saw.
@@ -77,8 +80,14 @@ export function PhotosSection({ form }: { form: InspectionFormApi }) {
       if (small.size > MAX_FILE_BYTES) {
         throw new Error(`${file.name} is over 10 MB`);
       }
-      const url = await uploadInspectionPhoto(small, formik.values.clientId);
-      setPhotos([...photosRef.current, url]);
+      const { fileUrl, thumbnailUrl } = await uploadInspectionPhoto(
+        small,
+        formik.values.clientId,
+      );
+      if (thumbnailUrl) {
+        setThumbs((t) => ({ ...t, [fileUrl]: thumbnailUrl }));
+      }
+      setPhotos([...photosRef.current, fileUrl]);
     } catch (error) {
       toaster.create({
         title: "A photo didn't upload",
@@ -157,7 +166,7 @@ export function PhotosSection({ form }: { form: InspectionFormApi }) {
           {photos.map((url, index) => (
             <Box key={url} {...tileProps}>
               <Image
-                src={photoThumbnail(url)}
+                src={photoThumbnail(url, thumbs[url])}
                 alt={`Photo ${index + 1}`}
                 w="full"
                 h="full"

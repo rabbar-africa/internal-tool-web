@@ -32,6 +32,8 @@ export interface ExpiringPaperworkFilter {
 
 export interface FileUploadResponse {
   fileUrl: string;
+  /** 320×320 preview, for photos. */
+  thumbnailUrl?: string | null;
   fileName: string;
   fileType: string;
   fileSize: number;
@@ -45,7 +47,7 @@ export interface FileUploadResponse {
 
 /**
  * Uploads one scan and returns it in the shape the `files` payloads expect.
- * `clientId` files it under the customer's own folder in Cloudinary.
+ * `clientId` files it under the customer's own folder.
  */
 export const uploadFile = async (
   file: File,

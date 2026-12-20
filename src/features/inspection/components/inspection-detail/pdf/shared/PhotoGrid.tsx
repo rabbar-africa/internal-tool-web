@@ -1,5 +1,5 @@
 import { Image, StyleSheet, View } from "@react-pdf/renderer";
-import { photoForPdf } from "@/utils/cloudinary-image";
+import { photoForPdf } from "@/utils/photo-url";
 
 const COLUMNS = 3;
 

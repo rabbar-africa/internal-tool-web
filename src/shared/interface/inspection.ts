@@ -177,6 +177,8 @@ export interface IInspection {
   status: InspectionStatus;
   generalNotes: string;
   photos: string[];
+  /** Each photo's 320×320 thumbnail, in the same order (photos stored in S3). */
+  photoThumbnails?: string[];
   pdfUrl: string | null;
   inspectionDate: string;
   vehicleMake: string;
