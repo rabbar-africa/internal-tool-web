@@ -10,6 +10,7 @@ import { VehicleInfo } from "./components/VehicleInfo";
 import { InspectionSummary } from "./components/InspectionSummary";
 import { SystemChecks } from "./components/SystemChecks";
 import { TechnicianNotes } from "./components/TechnicianNotes";
+import { Photos } from "./components/Photos";
 import { ReportFooter } from "./components/ReportFooter";
 
 registerInspectionPdfFonts();
@@ -41,6 +42,7 @@ export function InspectionPdfDocument({
         <InspectionSummary groups={groups} />
         <SystemChecks groups={groups} />
         <TechnicianNotes blocks={noteBlocks} />
+        <Photos photos={inspection.photos} />
         <ReportFooter inspection={inspection} organization={organization} />
       </Page>
     </Document>

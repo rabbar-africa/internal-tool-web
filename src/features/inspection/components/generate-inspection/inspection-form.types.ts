@@ -30,6 +30,10 @@ export interface InspectionFormValues {
   vehicleNumber: string;
   vehicleName: string;
   vehicleColor: string;
+  /** Odometer reading in km, as typed; "" for none. */
+  mileage: string;
+  /** Addresses of uploaded photos of the vehicle. */
+  photos: string[];
   findings: Finding[];
   additionalNotes: string;
   inspectionDate: string;
@@ -53,6 +57,9 @@ export interface InspectionPayload {
   customerPhone?: string;
   generalNotes?: string;
   inspectionDate: string;
+  /** Null clears it on edit. */
+  vehicleMileage?: number | null;
+  photos?: string[];
   findings: Finding[];
   checklistEntries?: ChecklistEntryPayload[];
   advisory?: IAdvisory;

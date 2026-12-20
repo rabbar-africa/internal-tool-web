@@ -1,3 +1,5 @@
+import { formatMileage } from "@/features/inspection/constants/limits";
+import { photoThumbnail } from "@/utils/cloudinary-image";
 import {
   Box,
   Button,
@@ -5,6 +7,7 @@ import {
   Grid,
   HStack,
   IconButton,
+  Image,
   Menu,
   Portal,
   Separator,
@@ -38,6 +41,7 @@ import {
   ThreeDotsIcon,
   FileTextIcon,
   NoteIcon,
+  CameraIcon,
 } from "@/assets/custom";
 import { SectionCard } from "@/features/inspection/components/inspection-detail/SectionCard";
 import { InfoField } from "@/features/inspection/components/inspection-detail/InfoField";
@@ -341,6 +345,10 @@ export function InspectionDetailTemplate() {
               <InfoField label="Year" value={inspection.vehicleYear} />
               <InfoField label="Color" value={inspection.vehicleColor} />
               <InfoField
+                label="Mileage"
+                value={formatMileage(inspection.vehicleMileage) || undefined}
+              />
+              <InfoField
                 label="Plate Number"
                 value={
                   inspection.vehicleRegistrationNumber ? (
@@ -433,6 +441,49 @@ export function InspectionDetailTemplate() {
             )}
           </Stack>
         </SectionCard>
+
+        {/* Photos of the vehicle */}
+        {inspection.photos?.length ? (
+          <SectionCard
+            icon={<CameraIcon boxSize="4" color="primary.300" />}
+            title={`Photos (${inspection.photos.length})`}
+          >
+            <Grid
+              templateColumns={{
+                base: "repeat(3, 1fr)",
+                sm: "repeat(4, 1fr)",
+                md: "repeat(6, 1fr)",
+              }}
+              gap="3"
+            >
+              {inspection.photos.map((url, index) => (
+                <Box
+                  key={url}
+                  asChild
+                  aspectRatio="1"
+                  rounded="lg"
+                  overflow="hidden"
+                  bg="gray.50"
+                >
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open photo ${index + 1}`}
+                  >
+                    <Image
+                      src={photoThumbnail(url)}
+                      alt={`Photo ${index + 1}`}
+                      w="full"
+                      h="full"
+                      objectFit="cover"
+                    />
+                  </a>
+                </Box>
+              ))}
+            </Grid>
+          </SectionCard>
+        ) : null}
 
         {/* Advisory — what the customer should do, and by when */}
         {inspection.advisory?.verdict ? (

@@ -16,6 +16,23 @@ export const createInspection = async (data: InspectionPayload) => {
   const res = await axios.post("/inspections", data);
   return res.data;
 };
+/**
+ * Uploads one photo of the vehicle (POST /files/upload) and returns its
+ * address. `clientId` files it under the customer's folder.
+ */
+export const uploadInspectionPhoto = async (file: File, clientId?: string) => {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("folder", "inspections");
+  if (clientId) formData.append("clientId", clientId);
+  const res = await axios.post<{ data: { fileUrl: string } }>(
+    "/files/upload",
+    formData,
+    { headers: { "Content-Type": "multipart/form-data" } },
+  );
+  return res.data.data.fileUrl;
+};
+
 export const getInspections = async (filters: InspectionFilter = {}) => {
   const baseUrl = "/inspections";
   const apiUrl = buildUrlWithQueryParams(baseUrl, filters);

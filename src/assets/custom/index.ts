@@ -121,3 +121,4 @@ export * from "./ListBullets";
 export * from "./PaperClip";
 export * from "./ShieldChevron";
 export * from "./Confetti";
+export * from "./CameraIcon";

@@ -185,6 +185,8 @@ export interface IInspection {
   vehicleRegistrationNumber: string;
   vehicleVin: string;
   vehicleColor: string;
+  /** Odometer reading in km when inspected. */
+  vehicleMileage?: number | null;
   findings: IInspectionFinding[];
   advisory?: IAdvisory | null;
   /** Every catalog item, defaulted to NOT_APPLICABLE when never answered. */

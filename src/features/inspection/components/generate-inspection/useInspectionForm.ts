@@ -28,6 +28,7 @@ import type {
 import { answersFromChecklists, answersToEntries } from "../../util/inspection";
 import { formatPhoneDisplay } from "@/shared/constants/whatsapp";
 import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
+import { MAX_INSPECTION_PHOTOS, MAX_MILEAGE } from "../../constants/limits";
 
 const EMPTY_FINDING: Finding = { component: "", observation: "", status: "" };
 
@@ -41,6 +42,8 @@ const initialValues: InspectionFormValues = {
   vehicleNumber: "",
   vehicleName: "",
   vehicleColor: "",
+  mileage: "",
+  photos: [],
   findings: [{ ...EMPTY_FINDING }],
   additionalNotes: "",
   inspectionDate: new Date().toISOString().split("T")[0],
@@ -84,6 +87,15 @@ const buildValidationSchema = (isEdit: boolean) =>
       : Yup.string().required("Please select a customer"),
     vehicleId: Yup.string().required("Please select a vehicle"),
     technicianName: Yup.string().max(MAX_LENGTH.name, TOO_LONG),
+    mileage: Yup.string().test(
+      "mileage",
+      `Enter a whole number of km, up to ${MAX_MILEAGE.toLocaleString("en-US")}`,
+      (value) =>
+        !value || (/^\d+$/.test(value) && Number(value) <= MAX_MILEAGE),
+    ),
+    photos: Yup.array()
+      .of(Yup.string())
+      .max(MAX_INSPECTION_PHOTOS, `Up to ${MAX_INSPECTION_PHOTOS} photos`),
     inspectionDate: Yup.string().required("Inspection date is required"),
     findings: Yup.array()
       .of(findingSchema)
@@ -116,6 +128,8 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
   const { mutateAsync: updateInspection, isPending: isUpdating } =
     useUpdateInspectionMutation();
   const isSubmitting = isCreating || isUpdating;
+  // Photos still uploading: saving now would leave them off the inspection.
+  const [uploadingPhotos, setUploadingPhotos] = useState(0);
 
   // Only fetched in edit mode (query is disabled when id is empty).
   const inspectionQuery = useGetInspectionByIdQuery(isEdit ? id : "");
@@ -153,12 +167,22 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
     [isEdit],
   );
 
+  const uploadingRef = useRef(0);
+  uploadingRef.current = uploadingPhotos;
+
   // "Leave this inspection?" (LeaveGuard), released once it's saved.
   const releaseRef = useRef<() => void>(() => undefined);
   const formik = useFormik<InspectionFormValues>({
     initialValues,
     validationSchema,
     onSubmit: async (values) => {
+      if (uploadingRef.current > 0) {
+        toaster.create({
+          description: "Wait for the photos to finish uploading, then save.",
+          type: "info",
+        });
+        return;
+      }
       const payload: InspectionPayload = {
         vehicleId: values.vehicleId,
         technicianName: values.technicianName || undefined,
@@ -170,6 +194,13 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
           ? undefined
           : values.additionalNotes,
         inspectionDate: values.inspectionDate,
+        // On edit, null clears a reading that was taken out.
+        vehicleMileage: values.mileage
+          ? Number(values.mileage)
+          : isEdit
+            ? null
+            : undefined,
+        photos: values.photos,
         findings: values.findings,
         // Untouched catalog items are left out — the backend defaults the rest
         // of the checklist to NOT_APPLICABLE.
@@ -223,6 +254,11 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
         .filter(Boolean)
         .join(" "),
       vehicleColor: inspection.vehicleColor ?? "",
+      mileage:
+        inspection.vehicleMileage != null
+          ? String(inspection.vehicleMileage)
+          : "",
+      photos: inspection.photos ?? [],
       findings: inspection.findings?.length
         ? inspection.findings.map((f) => ({
             component: f.component,
@@ -439,7 +475,13 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
 
   // Asked once a customer or vehicle is picked: the rest fills from them.
   const leaveGuard = useLeaveGuard({
-    when: !isEdit && Boolean(formik.values.clientId || formik.values.vehicleId),
+    when:
+      !isEdit &&
+      Boolean(
+        formik.values.clientId ||
+        formik.values.vehicleId ||
+        formik.values.photos.length,
+      ),
   });
   releaseRef.current = leaveGuard.release;
 
@@ -447,6 +489,8 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
     leaveGuard,
     formik,
     isSubmitting,
+    uploadingPhotos,
+    setUploadingPhotos,
     mode,
     isEdit,
     // Keep the form unmounted until hydration is applied (see the hydration

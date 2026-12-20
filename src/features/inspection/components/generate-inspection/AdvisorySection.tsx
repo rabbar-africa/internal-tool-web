@@ -176,6 +176,7 @@ export function AdvisorySection({ form }: { form: InspectionFormApi }) {
         name: values.vehicleName,
         number: values.vehicleNumber,
         color: values.vehicleColor,
+        mileage: values.mileage ? Number(values.mileage) : undefined,
       },
       customerName: values.customerName,
       technicianName: values.technicianName,

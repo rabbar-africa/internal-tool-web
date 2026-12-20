@@ -7,7 +7,8 @@ import {
   HStack,
   Text,
 } from "@chakra-ui/react";
-import { CustomInput } from "@/components/input";
+import { CustomInput, CustomNumberInput } from "@/components/input";
+import { MAX_MILEAGE } from "../../constants/limits";
 import { MAX_LENGTH } from "@/shared/constants/input-limits";
 import { PoliceCarIcon } from "@/assets/custom";
 import type { InspectionFormApi } from "./useInspectionForm";
@@ -37,7 +38,8 @@ function ReadOnlyField({ label, value }: { label: string; value?: string }) {
 
 export function VehicleInfoSection({ form }: { form: InspectionFormApi }) {
   const { formik, selectedVehicle } = form;
-  const { values, errors, touched, handleChange, handleBlur } = formik;
+  const { values, errors, touched, handleChange, handleBlur, setFieldValue } =
+    formik;
 
   const vehicleYear = selectedVehicle?.year ? String(selectedVehicle.year) : "";
 
@@ -108,7 +110,29 @@ export function VehicleInfoSection({ form }: { form: InspectionFormApi }) {
           </Box>
         )}
 
-        <Grid templateColumns={{ base: "1fr", sm: "1fr 1fr" }} gap="4">
+        <Grid
+          templateColumns={{ base: "1fr", sm: "1fr 1fr", lg: "repeat(3, 1fr)" }}
+          gap="4"
+        >
+          <GridItem>
+            <CustomNumberInput
+              label="Mileage (km)"
+              placeholder="e.g. 85,000"
+              name="mileage"
+              precision={0}
+              min={0}
+              max={MAX_MILEAGE}
+              allowNegative={false}
+              value={values.mileage}
+              onValueChange={(raw) => void setFieldValue("mileage", raw)}
+              onBlur={handleBlur}
+              helperText="The odometer reading at this inspection"
+              error={
+                touched.mileage && errors.mileage ? errors.mileage : undefined
+              }
+              inputProps={{ inputMode: "numeric" }}
+            />
+          </GridItem>
           <GridItem>
             <CustomInput
               label="Technician Name"

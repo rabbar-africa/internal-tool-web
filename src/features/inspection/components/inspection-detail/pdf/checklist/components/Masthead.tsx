@@ -4,6 +4,7 @@ import type { IInspection } from "@/shared/interface/inspection";
 import { inspectionColors as c, px } from "../colors";
 import { REPORT_TITLE } from "../constants";
 import { formatReportDate, vehicleLine } from "../utils/format";
+import { formatMileage } from "@/features/inspection/constants/limits";
 
 const styles = StyleSheet.create({
   masthead: {
@@ -147,6 +148,10 @@ export function Masthead({
         <Meta label="Owner" value={inspection.customerName} />
         <Meta label="Contact" value={inspection.customerPhone} />
         <Meta label="Chassis No. (VIN)" value={inspection.vehicleVin} />
+        <Meta
+          label="Mileage"
+          value={formatMileage(inspection.vehicleMileage)}
+        />
       </View>
     </View>
   );
