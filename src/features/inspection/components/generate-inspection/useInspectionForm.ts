@@ -28,6 +28,7 @@ import type {
 import { answersFromChecklists, answersToEntries } from "../../util/inspection";
 import { formatPhoneDisplay } from "@/shared/constants/whatsapp";
 import { MAX_LENGTH, TOO_LONG } from "@/shared/constants/input-limits";
+import { MAX_INSPECTION_PHOTOS, MAX_MILEAGE } from "../../constants/limits";
 
 const EMPTY_FINDING: Finding = { component: "", observation: "", status: "" };
 
@@ -41,6 +42,9 @@ const initialValues: InspectionFormValues = {
   vehicleNumber: "",
   vehicleName: "",
   vehicleColor: "",
+  mileage: "",
+  photos: [],
+  newPhotos: [],
   findings: [{ ...EMPTY_FINDING }],
   additionalNotes: "",
   inspectionDate: new Date().toISOString().split("T")[0],
@@ -84,6 +88,22 @@ const buildValidationSchema = (isEdit: boolean) =>
       : Yup.string().required("Please select a customer"),
     vehicleId: Yup.string().required("Please select a vehicle"),
     technicianName: Yup.string().max(MAX_LENGTH.name, TOO_LONG),
+    mileage: Yup.string().test(
+      "mileage",
+      `Enter a whole number of km, up to ${MAX_MILEAGE.toLocaleString("en-US")}`,
+      (value) =>
+        !value || (/^\d+$/.test(value) && Number(value) <= MAX_MILEAGE),
+    ),
+    photos: Yup.array()
+      .of(Yup.string())
+      .test(
+        "photo-count",
+        `Up to ${MAX_INSPECTION_PHOTOS} photos`,
+        (photos, context) =>
+          (photos?.length ?? 0) +
+            ((context.parent as InspectionFormValues).newPhotos?.length ?? 0) <=
+          MAX_INSPECTION_PHOTOS,
+      ),
     inspectionDate: Yup.string().required("Inspection date is required"),
     findings: Yup.array()
       .of(findingSchema)
@@ -116,6 +136,10 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
   const { mutateAsync: updateInspection, isPending: isUpdating } =
     useUpdateInspectionMutation();
   const isSubmitting = isCreating || isUpdating;
+  // Photos still being made smaller: saving now would leave them off.
+  const [preparingPhotos, setPreparingPhotos] = useState(0);
+  // How far the new photos have uploaded while saving (0–100), else null.
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
   // Only fetched in edit mode (query is disabled when id is empty).
   const inspectionQuery = useGetInspectionByIdQuery(isEdit ? id : "");
@@ -132,6 +156,7 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
 
   const [addCustomerOpen, setAddCustomerOpen] = useState(false);
   const [addVehicleOpen, setAddVehicleOpen] = useState(false);
+  const [editVehicleOpen, setEditVehicleOpen] = useState(false);
 
   const { data: customersData, isLoading: customersLoading } =
     useGetAllCustomersQuery({ search: debouncedSearch, limit: 20 });
@@ -153,12 +178,22 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
     [isEdit],
   );
 
+  const preparingRef = useRef(0);
+  preparingRef.current = preparingPhotos;
+
   // "Leave this inspection?" (LeaveGuard), released once it's saved.
   const releaseRef = useRef<() => void>(() => undefined);
   const formik = useFormik<InspectionFormValues>({
     initialValues,
     validationSchema,
     onSubmit: async (values) => {
+      if (preparingRef.current > 0) {
+        toaster.create({
+          description: "Wait for the photos to be ready, then save.",
+          type: "info",
+        });
+        return;
+      }
       const payload: InspectionPayload = {
         vehicleId: values.vehicleId,
         technicianName: values.technicianName || undefined,
@@ -170,6 +205,14 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
           ? undefined
           : values.additionalNotes,
         inspectionDate: values.inspectionDate,
+        // On edit, null clears a reading that was taken out.
+        vehicleMileage: values.mileage
+          ? Number(values.mileage)
+          : isEdit
+            ? null
+            : undefined,
+        // The saved photos to keep, in order; new ones are sent with it.
+        photos: values.photos,
         findings: values.findings,
         // Untouched catalog items are left out — the backend defaults the rest
         // of the checklist to NOT_APPLICABLE.
@@ -177,15 +220,35 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
         ...(values.advisory ? { advisory: values.advisory } : {}),
       };
 
+      // One request: the API stores the photos and saves the inspection
+      // together, so a photo that fails leaves nothing half saved.
+      const photos = values.newPhotos.length
+        ? {
+            files: values.newPhotos.map((p) => p.file),
+            onProgress: setUploadProgress,
+          }
+        : undefined;
+
       if (isEdit) {
-        await updateInspection({ id, data: payload });
+        try {
+          await updateInspection({ id, data: payload, photos });
+        } finally {
+          setUploadProgress(null);
+        }
         releaseRef.current();
         navigate(RouteConstants.inspection.inspectionDetails.generate({ id }));
         return;
       }
 
-      const response = await createInspection(payload);
-      const created = (response?.data ?? response) as { id?: string };
+      let response: unknown;
+      try {
+        response = await createInspection({ data: payload, photos });
+      } finally {
+        setUploadProgress(null);
+      }
+      const created = ((response as { data?: unknown })?.data ?? response) as {
+        id?: string;
+      };
       releaseRef.current();
       if (created?.id) {
         navigate(
@@ -223,6 +286,12 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
         .filter(Boolean)
         .join(" "),
       vehicleColor: inspection.vehicleColor ?? "",
+      mileage:
+        inspection.vehicleMileage != null
+          ? String(inspection.vehicleMileage)
+          : "",
+      photos: inspection.photos ?? [],
+      newPhotos: [],
       findings: inspection.findings?.length
         ? inspection.findings.map((f) => ({
             component: f.component,
@@ -240,6 +309,17 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
     setHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inspection, isEdit, hydrated]);
+
+  // Each saved photo's small copy, for the tiles: twelve full photos would
+  // be a lot to load on mobile data just to edit the inspection.
+  const savedThumbnails = useMemo(() => {
+    const thumbs: Record<string, string> = {};
+    inspection?.photos?.forEach((url, i) => {
+      const thumb = inspection.photoThumbnails?.[i];
+      if (thumb) thumbs[url] = thumb;
+    });
+    return thumbs;
+  }, [inspection]);
 
   const { data: vehiclesData, isLoading: vehiclesLoading } =
     useGetVehiclesByClientQuery(formik.values.clientId);
@@ -404,6 +484,13 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
     setAddVehicleOpen(false);
   };
 
+  // The API copies the vehicle's details onto the inspection when it's saved,
+  // so an edit made here reaches the report.
+  const handleVehicleEdited = (vehicle: Vehicle) => {
+    applyVehicle(vehicle);
+    setEditVehicleOpen(false);
+  };
+
   // ── Findings ─────────────────────────────────────────────────────────────
   // These are passed into memoized finding rows, so they must be identity-
   // stable AND always act on the latest values — a ref bridges the two
@@ -439,7 +526,14 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
 
   // Asked once a customer or vehicle is picked: the rest fills from them.
   const leaveGuard = useLeaveGuard({
-    when: !isEdit && Boolean(formik.values.clientId || formik.values.vehicleId),
+    when:
+      !isEdit &&
+      Boolean(
+        formik.values.clientId ||
+        formik.values.vehicleId ||
+        formik.values.photos.length ||
+        formik.values.newPhotos.length,
+      ),
   });
   releaseRef.current = leaveGuard.release;
 
@@ -447,6 +541,10 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
     leaveGuard,
     formik,
     isSubmitting,
+    preparingPhotos,
+    setPreparingPhotos,
+    uploadProgress,
+    savedThumbnails,
     mode,
     isEdit,
     // Keep the form unmounted until hydration is applied (see the hydration
@@ -471,6 +569,9 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
     setAddCustomerOpen,
     addVehicleOpen,
     setAddVehicleOpen,
+    editVehicleOpen,
+    setEditVehicleOpen,
+    handleVehicleEdited,
     // findings
     addFinding,
     removeFinding,

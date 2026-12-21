@@ -7,15 +7,56 @@ import type {
 } from "@/shared/interface/inspection";
 import { buildUrlWithQueryParams } from "@/utils/build-url-query";
 
+/** New photos and how far their upload has got (0–100). */
+export interface InspectionPhotoUpload {
+  files: File[];
+  onProgress?: (percent: number) => void;
+}
+
 /**
- * Create an inspection record. The PDF is generated on the frontend
- * (see useInspectionPdf), so this returns the saved inspection — the caller
- * redirects to its detail page.
+ * The inspection and its new photos as one multipart form: the record as JSON
+ * in `data`, the files in `photos`. The API stores the photos and saves the
+ * inspection together — if one photo is refused, nothing is kept.
  */
-export const createInspection = async (data: InspectionPayload) => {
+const sendWithPhotos = async (
+  method: "post" | "put",
+  url: string,
+  data: object,
+  { files, onProgress }: InspectionPhotoUpload,
+) => {
+  const form = new FormData();
+  form.append("data", JSON.stringify(data));
+  files.forEach((file) => form.append("photos", file, file.name));
+  const res = await axios.request({
+    method,
+    url,
+    data: form,
+    headers: { "Content-Type": "multipart/form-data" },
+    onUploadProgress: (event) => {
+      if (onProgress && event.total) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    },
+  });
+  return res.data;
+};
+
+/**
+ * Create an inspection record, with any new photos in the same request. The
+ * PDF is generated on the frontend (see useInspectionPdf), so this returns
+ * the saved inspection — the caller redirects to its detail page.
+ */
+export const createInspection = async (
+  data: InspectionPayload,
+  photos?: InspectionPhotoUpload,
+) => {
+  if (photos?.files.length) {
+    return sendWithPhotos("post", "/inspections/with-photos", data, photos);
+  }
   const res = await axios.post("/inspections", data);
   return res.data;
 };
+
 export const getInspections = async (filters: InspectionFilter = {}) => {
   const baseUrl = "/inspections";
   const apiUrl = buildUrlWithQueryParams(baseUrl, filters);
@@ -24,10 +65,23 @@ export const getInspections = async (filters: InspectionFilter = {}) => {
   return res.data;
 };
 
+/**
+ * Save changes to an inspection. `data.photos` is the saved photos to keep, in
+ * order; new photos are sent with it and added after them.
+ */
 export const updateInspection = async (
   id: string,
   data: Partial<InspectionPayload>,
+  photos?: InspectionPhotoUpload,
 ) => {
+  if (photos?.files.length) {
+    return sendWithPhotos(
+      "put",
+      `/inspections/${id}/with-photos`,
+      data,
+      photos,
+    );
+  }
   const res = await axios.put(`/inspections/${id}`, data);
   return res.data;
 };

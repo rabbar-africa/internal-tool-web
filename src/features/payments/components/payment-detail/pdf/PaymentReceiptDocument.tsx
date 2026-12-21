@@ -14,6 +14,7 @@ import {
   Link,
   StyleSheet,
 } from "@react-pdf/renderer";
+import { pdfImage } from "@/utils/pdf-image";
 import moment from "moment";
 import { formatMoney } from "@/hooks/useFormatMoney";
 import { formatAddress } from "@/utils/string-formatter";
@@ -274,7 +275,7 @@ export function PaymentReceiptDocument({
         {/* Org header */}
         <View style={styles.headerRow}>
           {organization?.logoUrl ? (
-            <Image src={organization.logoUrl} style={styles.logo} />
+            <Image src={pdfImage(organization.logoUrl)} style={styles.logo} />
           ) : (
             <View style={styles.logoFallback}>
               <Text style={styles.logoFallbackText}>

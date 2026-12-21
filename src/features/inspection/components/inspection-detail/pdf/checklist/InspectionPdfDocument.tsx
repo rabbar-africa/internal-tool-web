@@ -10,6 +10,7 @@ import { VerdictBar } from "./components/VerdictBar";
 import { FindingBands } from "./components/FindingBands";
 import { ScopeSection } from "./components/ScopeSection";
 import { TechnicianNotes } from "./components/TechnicianNotes";
+import { Photos } from "./components/Photos";
 import { ReportFooter } from "./components/ReportFooter";
 
 registerInspectionPdfFonts();
@@ -42,6 +43,7 @@ export function InspectionPdfDocument({
           <FindingBands bands={bands} />
           <ScopeSection checklists={inspection.inspectionChecklists ?? []} />
           <TechnicianNotes blocks={noteBlocks} />
+          <Photos photos={inspection.photos} />
         </View>
 
         <ReportFooter inspection={inspection} organization={organization} />

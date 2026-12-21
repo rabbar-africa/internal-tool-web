@@ -2,6 +2,7 @@ import { View, Text, StyleSheet } from "@react-pdf/renderer";
 import type { IInspection } from "@/shared/interface/inspection";
 import { inspectionColors as c, px } from "../colors";
 import { vehicleTitle } from "../utils/format";
+import { formatMileage } from "@/features/inspection/constants/limits";
 
 const styles = StyleSheet.create({
   section: { paddingVertical: px(18), paddingHorizontal: px(36) },
@@ -69,6 +70,10 @@ export function VehicleInfo({ inspection }: { inspection: IInspection }) {
             value={inspection.vehicleRegistrationNumber}
           />
           <InfoLine label="Color" value={inspection.vehicleColor} />
+          <InfoLine
+            label="Mileage"
+            value={formatMileage(inspection.vehicleMileage)}
+          />
           <InfoLine label="Chassis No. (VIN)" value={inspection.vehicleVin} />
         </View>
 

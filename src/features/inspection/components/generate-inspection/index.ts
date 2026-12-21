@@ -4,6 +4,7 @@ export { FindingsSection } from "./FindingsSection";
 export { ChecklistSection } from "./ChecklistSection";
 export { AdvisorySection } from "./AdvisorySection";
 export { AdditionalNotesSection } from "./AdditionalNotesSection";
+export { PhotosSection } from "./PhotosSection";
 export type {
   InspectionFormValues,
   Finding,

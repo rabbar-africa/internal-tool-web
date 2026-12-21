@@ -177,6 +177,8 @@ export interface IInspection {
   status: InspectionStatus;
   generalNotes: string;
   photos: string[];
+  /** Each photo's 320×320 thumbnail, in the same order (photos stored in S3). */
+  photoThumbnails?: string[];
   pdfUrl: string | null;
   inspectionDate: string;
   vehicleMake: string;
@@ -185,6 +187,8 @@ export interface IInspection {
   vehicleRegistrationNumber: string;
   vehicleVin: string;
   vehicleColor: string;
+  /** Odometer reading in km when inspected. */
+  vehicleMileage?: number | null;
   findings: IInspectionFinding[];
   advisory?: IAdvisory | null;
   /** Every catalog item, defaulted to NOT_APPLICABLE when never answered. */

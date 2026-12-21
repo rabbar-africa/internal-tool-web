@@ -1,9 +1,11 @@
 import { View, Text, Image, StyleSheet } from "@react-pdf/renderer";
+import { pdfImage } from "@/utils/pdf-image";
 import type { IOrganization } from "@/shared/interface/common";
 import type { IInspection } from "@/shared/interface/inspection";
 import { inspectionColors as c, px } from "../colors";
 import { REPORT_TITLE } from "../constants";
 import { formatReportDate, vehicleLine } from "../utils/format";
+import { formatMileage } from "@/features/inspection/constants/limits";
 
 const styles = StyleSheet.create({
   masthead: {
@@ -111,7 +113,7 @@ export function Masthead({
         <View style={styles.brand}>
           <View style={styles.mark}>
             {organization?.logoUrl ? (
-              <Image src={organization.logoUrl} style={styles.logo} />
+              <Image src={pdfImage(organization.logoUrl)} style={styles.logo} />
             ) : (
               <Text style={styles.markText}>
                 {organization?.name?.[0] ?? "R"}
@@ -147,6 +149,10 @@ export function Masthead({
         <Meta label="Owner" value={inspection.customerName} />
         <Meta label="Contact" value={inspection.customerPhone} />
         <Meta label="Chassis No. (VIN)" value={inspection.vehicleVin} />
+        <Meta
+          label="Mileage"
+          value={formatMileage(inspection.vehicleMileage)}
+        />
       </View>
     </View>
   );

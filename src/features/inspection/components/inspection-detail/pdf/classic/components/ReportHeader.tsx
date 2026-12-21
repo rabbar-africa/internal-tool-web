@@ -1,4 +1,5 @@
 import { View, Text, Image, StyleSheet } from "@react-pdf/renderer";
+import { pdfImage } from "@/utils/pdf-image";
 import type { IOrganization } from "@/shared/interface/common";
 import type { IInspection } from "@/shared/interface/inspection";
 import { inspectionColors as c, px } from "../colors";
@@ -95,7 +96,7 @@ export function ReportHeader({
       <View style={styles.top}>
         <View style={styles.brandRow}>
           {organization?.logoUrl ? (
-            <Image src={organization.logoUrl} style={styles.logo} />
+            <Image src={pdfImage(organization.logoUrl)} style={styles.logo} />
           ) : null}
           <View>
             <Text style={styles.orgName}>

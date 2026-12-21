@@ -15,6 +15,7 @@ import {
   ChecklistSection,
   AdvisorySection,
   AdditionalNotesSection,
+  PhotosSection,
 } from "@/features/inspection/components/generate-inspection";
 import { useInspectionForm } from "@/features/inspection/components/generate-inspection/useInspectionForm";
 import SectionLoader from "@/components/common/SectionLoader";
@@ -25,7 +26,14 @@ export function GenerateInspectionTemplate({
   mode?: "create" | "edit";
 }) {
   const form = useInspectionForm({ mode });
-  const { formik, isSubmitting, isEdit, isLoadingInspection } = form;
+  const {
+    formik,
+    isSubmitting,
+    isEdit,
+    isLoadingInspection,
+    preparingPhotos,
+    uploadProgress,
+  } = form;
 
   if (isLoadingInspection) {
     return <SectionLoader />;
@@ -57,6 +65,7 @@ export function GenerateInspectionTemplate({
           <CustomerInfoSection form={form} />
           <VehicleInfoSection form={form} />
           <FindingsSection form={form} />
+          <PhotosSection form={form} />
           <ChecklistSection form={form} />
           <AdvisorySection form={form} />
           <AdditionalNotesSection form={form} />
@@ -73,8 +82,16 @@ export function GenerateInspectionTemplate({
               bg="primary.300"
               color="white"
               size="lg"
-              loading={isSubmitting}
-              loadingText={isEdit ? "Saving..." : "Creating..."}
+              loading={isSubmitting || preparingPhotos > 0}
+              loadingText={
+                preparingPhotos > 0
+                  ? "Preparing photos..."
+                  : uploadProgress !== null && uploadProgress < 100
+                    ? `Uploading photos ${uploadProgress}%`
+                    : isEdit
+                      ? "Saving..."
+                      : "Creating..."
+              }
               _hover={{ bg: "primary.400" }}
             >
               {isEdit ? "Save Changes" : "Create Inspection"}
