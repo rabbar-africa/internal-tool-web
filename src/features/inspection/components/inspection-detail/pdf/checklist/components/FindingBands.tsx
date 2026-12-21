@@ -1,4 +1,5 @@
 import { View, Text, Image, StyleSheet } from "@react-pdf/renderer";
+import { pdfImage } from "@/utils/pdf-image";
 import { inspectionColors as c, px } from "../colors";
 import { BANDS, type BandKey } from "../constants";
 import {
@@ -144,7 +145,7 @@ function FindingRow({ item, bandKey }: { item: BandItem; bandKey: BandKey }) {
         {item.images.length > 0 ? (
           <View style={styles.photos}>
             {item.images.map((src, i) => (
-              <Image key={i} src={src} style={styles.photo} />
+              <Image key={i} src={pdfImage(src)} style={styles.photo} />
             ))}
           </View>
         ) : null}

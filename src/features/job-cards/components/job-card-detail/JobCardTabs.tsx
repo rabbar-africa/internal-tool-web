@@ -250,7 +250,8 @@ const fileColumns: ColumnDef<JobCardFile>[] = [
     header: "File",
     cell: ({ row }) => (
       <CellText maxW="18rem" color="primary.300" fontWeight="500">
-        {row.original.fileName || row.original.fileUrl.split("/").pop() || "—"}
+        {/* The link ends in its S3 pass (?X-Amz-…), so never name a file by it. */}
+        {row.original.fileName || "Untitled file"}
       </CellText>
     ),
   },

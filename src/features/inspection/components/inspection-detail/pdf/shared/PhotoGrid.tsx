@@ -1,4 +1,5 @@
 import { Image, StyleSheet, View } from "@react-pdf/renderer";
+import { pdfImage } from "@/utils/pdf-image";
 import { photoForPdf } from "@/utils/photo-url";
 
 const COLUMNS = 3;
@@ -28,7 +29,10 @@ export function PhotoGrid({ photos }: { photos: string[] }) {
               {i > 0 && <View style={styles.gap} />}
               <View style={styles.cell}>
                 {row[i] ? (
-                  <Image src={photoForPdf(row[i])} style={styles.photo} />
+                  <Image
+                    src={pdfImage(photoForPdf(row[i]))}
+                    style={styles.photo}
+                  />
                 ) : null}
               </View>
             </View>

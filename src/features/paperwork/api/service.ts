@@ -26,9 +26,10 @@ export interface ExpiringPaperworkFilter {
 }
 
 // ── Shared file upload ──────────────────────────────────────────────────────
-// Reuses the platform's Cloudinary-backed POST /files/upload (images + PDFs,
-// ≤10MB). The controller returns file fields already shaped for our payloads;
-// the standard ApiResponse envelope is added by the response interceptor.
+// Reuses the platform's POST /files/upload (S3; images + PDFs, ≤10MB). Photos
+// come back as JPEG whatever they were sent as. The controller returns file
+// fields already shaped for our payloads; the standard ApiResponse envelope is
+// added by the response interceptor.
 
 export interface FileUploadResponse {
   fileUrl: string;
