@@ -15,6 +15,7 @@ import {
   Link,
   StyleSheet,
 } from "@react-pdf/renderer";
+import { pdfImage } from "@/utils/pdf-image";
 import rabbarLogo from "@/assets/logo.png";
 import { RABBAR_SITE_DISPLAY, RABBAR_SITE_URL } from "@/shared/constants/brand";
 import moment from "moment";
@@ -344,7 +345,7 @@ export function InvoicePdfDocument({
         <View style={s.headerRow}>
           <View style={s.brandCol}>
             {!show.logo ? null : organization?.logoUrl ? (
-              <Image src={organization.logoUrl} style={s.logo} />
+              <Image src={pdfImage(organization.logoUrl)} style={s.logo} />
             ) : (
               <View style={s.logoFallback}>
                 <Text style={s.logoFallbackText}>

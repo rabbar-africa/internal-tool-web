@@ -1,5 +1,5 @@
 import { formatMileage } from "@/features/inspection/constants/limits";
-import { photoThumbnail } from "@/utils/cloudinary-image";
+import { photoThumbnail } from "@/utils/photo-url";
 import {
   Box,
   Button,
@@ -472,7 +472,10 @@ export function InspectionDetailTemplate() {
                     aria-label={`Open photo ${index + 1}`}
                   >
                     <Image
-                      src={photoThumbnail(url)}
+                      src={photoThumbnail(
+                        url,
+                        inspection.photoThumbnails?.[index],
+                      )}
                       alt={`Photo ${index + 1}`}
                       w="full"
                       h="full"

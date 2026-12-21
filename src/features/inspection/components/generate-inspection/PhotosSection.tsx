@@ -9,23 +9,19 @@ import {
   Image,
   Spinner,
   Text,
+  chakra,
 } from "@chakra-ui/react";
 import { CameraIcon, PlusIcon, XIcon } from "@/assets/custom";
 import { toaster } from "@/components/ui";
-import { getErrorMessage } from "@/utils/handle-error";
-import { photoThumbnail } from "@/utils/cloudinary-image";
+import { photoThumbnail } from "@/utils/photo-url";
 import { shrinkImage } from "@/utils/shrink-image";
-import { uploadInspectionPhoto } from "../../api/service";
 import { MAX_INSPECTION_PHOTOS } from "../../constants/limits";
+import type { NewPhoto } from "./inspection-form.types";
 import type { InspectionFormApi } from "./useInspectionForm";
 
-/** What the API takes per file. */
+/** What the API takes per photo. */
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
-
-interface Pending {
-  id: number;
-  preview: string;
-}
+const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 const tileProps = {
   position: "relative",
@@ -37,59 +33,70 @@ const tileProps = {
 
 /**
  * General photos of the vehicle, several at a time. Each is made smaller on
- * the device, uploaded straight away, and saved with the inspection. They go
- * on the PDF report.
+ * the device and shown straight away, but nothing is uploaded until the
+ * inspection is saved: the photos go with it in one request, so a photo that
+ * fails leaves nothing half saved. They go on the PDF report.
  */
 export function PhotosSection({ form }: { form: InspectionFormApi }) {
-  const { formik, setUploadingPhotos } = form;
+  const { formik, setPreparingPhotos, savedThumbnails } = form;
   const photos = formik.values.photos;
+  const newPhotos = formik.values.newPhotos;
   const inputRef = useRef<HTMLInputElement>(null);
-  const [pending, setPending] = useState<Pending[]>([]);
+  // Photos being made smaller, shown as spinners.
+  const [preparing, setPreparing] = useState<number[]>([]);
   const nextId = useRef(0);
 
-  // Uploads finish one by one, before the form re-renders: each adds to the
-  // latest list, not the one this render saw.
-  const photosRef = useRef(photos);
-  photosRef.current = photos;
-  const setPhotos = (next: string[]) => {
-    photosRef.current = next;
-    void formik.setFieldValue("photos", next);
+  // Photos are made ready one by one, before the form re-renders: each adds
+  // to the latest list, not the one this render saw.
+  const newRef = useRef(newPhotos);
+  newRef.current = newPhotos;
+  const setNewPhotos = (next: NewPhoto[]) => {
+    newRef.current = next;
+    void formik.setFieldValue("newPhotos", next);
   };
 
-  // Previews are object URLs: free them if the form closes mid-upload.
-  const pendingRef = useRef(pending);
-  pendingRef.current = pending;
+  // Previews are object URLs: free them when the form closes.
   useEffect(
-    () => () =>
-      pendingRef.current.forEach((p) => URL.revokeObjectURL(p.preview)),
+    () => () => newRef.current.forEach((p) => URL.revokeObjectURL(p.preview)),
     [],
   );
 
-  const room = MAX_INSPECTION_PHOTOS - photos.length - pending.length;
+  const room =
+    MAX_INSPECTION_PHOTOS - photos.length - newPhotos.length - preparing.length;
 
-  const upload = async (file: File) => {
+  const prepare = async (file: File) => {
     const id = nextId.current++;
-    const preview = URL.createObjectURL(file);
-    setPending((list) => [...list, { id, preview }]);
-    setUploadingPhotos((count) => count + 1);
+    setPreparing((list) => [...list, id]);
+    setPreparingPhotos((count) => count + 1);
     try {
       const small = await shrinkImage(file);
+      if (!ACCEPTED_TYPES.includes(small.type)) {
+        throw new Error(
+          `${file.name} can't be used. Choose a JPEG or PNG photo.`,
+        );
+      }
       if (small.size > MAX_FILE_BYTES) {
         throw new Error(`${file.name} is over 10 MB`);
       }
-      const url = await uploadInspectionPhoto(small, formik.values.clientId);
-      setPhotos([...photosRef.current, url]);
+      setNewPhotos([
+        ...newRef.current,
+        { id, file: small, preview: URL.createObjectURL(small) },
+      ]);
     } catch (error) {
       toaster.create({
-        title: "A photo didn't upload",
-        description: getErrorMessage(error) ?? "Please try again.",
+        title: "A photo couldn't be added",
+        description: (error as Error).message || "Please try another photo.",
         type: "error",
       });
     } finally {
-      URL.revokeObjectURL(preview);
-      setPending((list) => list.filter((p) => p.id !== id));
-      setUploadingPhotos((count) => count - 1);
+      setPreparing((list) => list.filter((p) => p !== id));
+      setPreparingPhotos((count) => count - 1);
     }
+  };
+
+  const removeNew = (photo: NewPhoto) => {
+    URL.revokeObjectURL(photo.preview);
+    setNewPhotos(newRef.current.filter((p) => p.id !== photo.id));
   };
 
   const onPick = (files: FileList | null) => {
@@ -106,8 +113,25 @@ export function PhotosSection({ form }: { form: InspectionFormApi }) {
         type: "info",
       });
     }
-    chosen.slice(0, Math.max(room, 0)).forEach((file) => void upload(file));
+    chosen.slice(0, Math.max(room, 0)).forEach((file) => void prepare(file));
   };
+
+  const removeButton = (label: string, onClick: () => void) => (
+    <IconButton
+      aria-label={label}
+      size="2xs"
+      position="absolute"
+      top="1.5"
+      right="1.5"
+      rounded="full"
+      bg="blackAlpha.600"
+      color="white"
+      _hover={{ bg: "blackAlpha.800" }}
+      onClick={onClick}
+    >
+      <XIcon boxSize="3" />
+    </IconButton>
+  );
 
   return (
     <Card.Root borderColor="gray.75" shadow="none" borderWidth="1px">
@@ -157,57 +181,50 @@ export function PhotosSection({ form }: { form: InspectionFormApi }) {
           {photos.map((url, index) => (
             <Box key={url} {...tileProps}>
               <Image
-                src={photoThumbnail(url)}
+                src={photoThumbnail(url, savedThumbnails[url])}
                 alt={`Photo ${index + 1}`}
                 w="full"
                 h="full"
                 objectFit="cover"
               />
-              <IconButton
-                aria-label={`Remove photo ${index + 1}`}
-                size="2xs"
-                position="absolute"
-                top="1.5"
-                right="1.5"
-                rounded="full"
-                bg="blackAlpha.600"
-                color="white"
-                _hover={{ bg: "blackAlpha.800" }}
-                onClick={() => setPhotos(photos.filter((p) => p !== url))}
-              >
-                <XIcon boxSize="3" />
-              </IconButton>
+              {removeButton(`Remove photo ${index + 1}`, () =>
+                formik.setFieldValue(
+                  "photos",
+                  photos.filter((p) => p !== url),
+                ),
+              )}
             </Box>
           ))}
 
-          {pending.map((item) => (
-            <Box key={item.id} {...tileProps}>
+          {newPhotos.map((photo, index) => (
+            <Box key={photo.id} {...tileProps}>
               <Image
-                src={item.preview}
-                alt=""
+                src={photo.preview}
+                alt={`Photo ${photos.length + index + 1}`}
                 w="full"
                 h="full"
                 objectFit="cover"
-                opacity={0.5}
               />
-              <Flex
-                position="absolute"
-                inset="0"
-                align="center"
-                justify="center"
-              >
-                <Spinner size="sm" color="primary.300" />
-              </Flex>
+              {removeButton(`Remove photo ${photos.length + index + 1}`, () =>
+                removeNew(photo),
+              )}
             </Box>
           ))}
 
+          {preparing.map((id) => (
+            <Flex key={id} {...tileProps} align="center" justify="center">
+              <Spinner size="sm" color="primary.300" />
+            </Flex>
+          ))}
+
           {room > 0 && (
-            <Flex
-              as="button"
+            <chakra.button
+              type="button"
               {...tileProps}
-              direction="column"
-              align="center"
-              justify="center"
+              display="flex"
+              flexDirection="column"
+              alignItems="center"
+              justifyContent="center"
               gap="1.5"
               bg="white"
               borderWidth="1px"
@@ -227,7 +244,7 @@ export function PhotosSection({ form }: { form: InspectionFormApi }) {
               <Text fontSize="12px" fontWeight="500">
                 Add photos
               </Text>
-            </Flex>
+            </chakra.button>
           )}
         </Grid>
         {typeof formik.errors.photos === "string" && (

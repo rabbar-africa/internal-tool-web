@@ -83,8 +83,9 @@ export interface CreateVehiclePayload {
   year?: number | null;
   /** Optional — a car may be logged before its plate is known. */
   registrationNumber?: string | null;
-  vin?: string;
-  color?: string;
+  /** `null` on update clears it, for both. */
+  vin?: string | null;
+  color?: string | null;
   clientId: string;
 }
 

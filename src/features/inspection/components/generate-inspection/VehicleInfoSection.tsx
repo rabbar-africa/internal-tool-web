@@ -5,12 +5,15 @@ import {
   Grid,
   GridItem,
   HStack,
+  IconButton,
   Text,
 } from "@chakra-ui/react";
 import { CustomInput, CustomNumberInput } from "@/components/input";
 import { MAX_MILEAGE } from "../../constants/limits";
 import { MAX_LENGTH } from "@/shared/constants/input-limits";
-import { PoliceCarIcon } from "@/assets/custom";
+import { PencilSimpleIcon, PoliceCarIcon } from "@/assets/custom";
+import { AddVehicleModal } from "@/features/customers/components/customer-detail/AddVehicleModal";
+import { usePermissions } from "@/hooks/usePermissions";
 import type { InspectionFormApi } from "./useInspectionForm";
 
 function ReadOnlyField({ label, value }: { label: string; value?: string }) {
@@ -29,6 +32,7 @@ function ReadOnlyField({ label, value }: { label: string; value?: string }) {
         fontSize="0.875rem"
         color={value ? "gray.500" : "gray.200"}
         fontWeight="500"
+        wordBreak="break-word"
       >
         {value || "—"}
       </Text>
@@ -37,7 +41,16 @@ function ReadOnlyField({ label, value }: { label: string; value?: string }) {
 }
 
 export function VehicleInfoSection({ form }: { form: InspectionFormApi }) {
-  const { formik, selectedVehicle } = form;
+  const {
+    formik,
+    selectedVehicle,
+    editVehicleOpen,
+    setEditVehicleOpen,
+    handleVehicleEdited,
+  } = form;
+  const { canUpdate } = usePermissions();
+  // Older inspections can name a vehicle that isn't in the customer's list.
+  const mayEditVehicle = Boolean(selectedVehicle) && canUpdate("vehicles");
   const { values, errors, touched, handleChange, handleBlur, setFieldValue } =
     formik;
 
@@ -69,19 +82,23 @@ export function VehicleInfoSection({ form }: { form: InspectionFormApi }) {
       </Card.Header>
       <Card.Body>
         {values.vehicleId ? (
-          <Box
+          <Flex
             mb="5"
             p="4"
+            gap="3"
+            align="start"
             rounded="lg"
             borderWidth="1px"
             borderColor="gray.50"
             bg="gray.50/50"
           >
             <Grid
+              flex="1"
+              minW="0"
               templateColumns={{
                 base: "1fr 1fr",
                 sm: "repeat(3, 1fr)",
-                lg: "repeat(4, 1fr)",
+                lg: "repeat(4, 1fr) 1.6fr",
               }}
               gap="4"
             >
@@ -92,8 +109,29 @@ export function VehicleInfoSection({ form }: { form: InspectionFormApi }) {
               />
               <ReadOnlyField label="Color" value={values.vehicleColor} />
               <ReadOnlyField label="Year" value={vehicleYear} />
+              {/* 17 characters: a full row on phones, a wider column on desktop */}
+              <GridItem colSpan={{ base: 2, lg: 1 }}>
+                <ReadOnlyField
+                  label="Chassis No. (VIN)"
+                  value={selectedVehicle?.vin ?? ""}
+                />
+              </GridItem>
             </Grid>
-          </Box>
+            {mayEditVehicle && (
+              <IconButton
+                type="button"
+                aria-label="Edit vehicle"
+                title="Edit vehicle"
+                variant="ghost"
+                size="xs"
+                color="gray.300"
+                _hover={{ bg: "primary.50", color: "primary.300" }}
+                onClick={() => setEditVehicleOpen(true)}
+              >
+                <PencilSimpleIcon boxSize="4" />
+              </IconButton>
+            )}
+          </Flex>
         ) : (
           <Box
             mb="5"
@@ -167,6 +205,16 @@ export function VehicleInfoSection({ form }: { form: InspectionFormApi }) {
           </GridItem>
         </Grid>
       </Card.Body>
+
+      {selectedVehicle && (
+        <AddVehicleModal
+          open={editVehicleOpen}
+          onClose={() => setEditVehicleOpen(false)}
+          clientId={selectedVehicle.clientId}
+          vehicle={selectedVehicle}
+          onVehicleSaved={handleVehicleEdited}
+        />
+      )}
     </Card.Root>
   );
 }

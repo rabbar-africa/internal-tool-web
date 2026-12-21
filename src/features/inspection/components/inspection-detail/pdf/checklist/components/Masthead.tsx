@@ -1,4 +1,5 @@
 import { View, Text, Image, StyleSheet } from "@react-pdf/renderer";
+import { pdfImage } from "@/utils/pdf-image";
 import type { IOrganization } from "@/shared/interface/common";
 import type { IInspection } from "@/shared/interface/inspection";
 import { inspectionColors as c, px } from "../colors";
@@ -112,7 +113,7 @@ export function Masthead({
         <View style={styles.brand}>
           <View style={styles.mark}>
             {organization?.logoUrl ? (
-              <Image src={organization.logoUrl} style={styles.logo} />
+              <Image src={pdfImage(organization.logoUrl)} style={styles.logo} />
             ) : (
               <Text style={styles.markText}>
                 {organization?.name?.[0] ?? "R"}
