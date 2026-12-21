@@ -82,7 +82,14 @@ export function InspectionAddCustomerModal({
               </Dialog.Title>
             </Dialog.Header>
 
-            <form onSubmit={formik.handleSubmit}>
+            <form
+              onSubmit={(event) => {
+                // The modal opens over another form (the inspection): its
+                // submit must not reach that one.
+                event.stopPropagation();
+                formik.handleSubmit(event);
+              }}
+            >
               <Dialog.Body py="5">
                 <Stack gap="4">
                   <PlanLimitNotice limit="customers" />

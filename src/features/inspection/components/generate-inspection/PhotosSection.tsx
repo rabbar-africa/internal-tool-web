@@ -9,6 +9,7 @@ import {
   Image,
   Spinner,
   Text,
+  chakra,
 } from "@chakra-ui/react";
 import { CameraIcon, PlusIcon, XIcon } from "@/assets/custom";
 import { toaster } from "@/components/ui";
@@ -217,12 +218,13 @@ export function PhotosSection({ form }: { form: InspectionFormApi }) {
           ))}
 
           {room > 0 && (
-            <Flex
-              as="button"
+            <chakra.button
+              type="button"
               {...tileProps}
-              direction="column"
-              align="center"
-              justify="center"
+              display="flex"
+              flexDirection="column"
+              alignItems="center"
+              justifyContent="center"
               gap="1.5"
               bg="white"
               borderWidth="1px"
@@ -242,7 +244,7 @@ export function PhotosSection({ form }: { form: InspectionFormApi }) {
               <Text fontSize="12px" fontWeight="500">
                 Add photos
               </Text>
-            </Flex>
+            </chakra.button>
           )}
         </Grid>
         {typeof formik.errors.photos === "string" && (

@@ -156,6 +156,7 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
 
   const [addCustomerOpen, setAddCustomerOpen] = useState(false);
   const [addVehicleOpen, setAddVehicleOpen] = useState(false);
+  const [editVehicleOpen, setEditVehicleOpen] = useState(false);
 
   const { data: customersData, isLoading: customersLoading } =
     useGetAllCustomersQuery({ search: debouncedSearch, limit: 20 });
@@ -483,6 +484,13 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
     setAddVehicleOpen(false);
   };
 
+  // The API copies the vehicle's details onto the inspection when it's saved,
+  // so an edit made here reaches the report.
+  const handleVehicleEdited = (vehicle: Vehicle) => {
+    applyVehicle(vehicle);
+    setEditVehicleOpen(false);
+  };
+
   // ── Findings ─────────────────────────────────────────────────────────────
   // These are passed into memoized finding rows, so they must be identity-
   // stable AND always act on the latest values — a ref bridges the two
@@ -561,6 +569,9 @@ export function useInspectionForm(options?: UseInspectionFormOptions) {
     setAddCustomerOpen,
     addVehicleOpen,
     setAddVehicleOpen,
+    editVehicleOpen,
+    setEditVehicleOpen,
+    handleVehicleEdited,
     // findings
     addFinding,
     removeFinding,

@@ -22,7 +22,7 @@ interface AddVehicleModalProps {
   clientId: string;
   /** Existing vehicle to edit; omit to add a new one. */
   vehicle?: Vehicle | null;
-  /** Called with the newly created vehicle after a successful save */
+  /** Called with the vehicle after a successful save, new or edited. */
   onVehicleSaved?: (vehicle: Vehicle) => void;
 }
 
@@ -42,6 +42,13 @@ const validationSchema = Yup.object({
 });
 
 const YEAR_OPTIONS = getYearOptions();
+
+/**
+ * The API wraps the saved vehicle in a { data } envelope: unwrap it before
+ * handing it back (otherwise the vehicle's fields are undefined).
+ */
+const unwrap = (saved: Vehicle) =>
+  (saved as unknown as { data?: Vehicle }).data ?? saved;
 
 export function AddVehicleModal({
   open,
@@ -72,15 +79,16 @@ export function AddVehicleModal({
     validationSchema,
     onSubmit: async (values) => {
       if (isEdit) {
-        await updateVehicle({
+        const updated = await updateVehicle({
           make: values.make,
           model: values.model,
           // null, not undefined, so clearing a field on edit actually clears it.
           year: values.year ? Number(values.year) : null,
           registrationNumber: values.registrationNumber.trim() || null,
-          vin: values.vin || undefined,
-          color: values.color || undefined,
+          vin: values.vin || null,
+          color: values.color || null,
         });
+        onVehicleSaved?.(unwrap(updated));
         onClose();
         return;
       }
@@ -93,11 +101,7 @@ export function AddVehicleModal({
         color: values.color || undefined,
         clientId,
       });
-      // The API wraps the created vehicle in a { data } envelope, so unwrap it
-      // before handing it back (otherwise the vehicle's fields are undefined).
-      const saved =
-        (created as unknown as { data?: Vehicle }).data ?? (created as Vehicle);
-      onVehicleSaved?.(saved);
+      onVehicleSaved?.(unwrap(created));
       onClose();
     },
   });
@@ -134,7 +138,14 @@ export function AddVehicleModal({
               </Dialog.Title>
             </Dialog.Header>
 
-            <form onSubmit={formik.handleSubmit}>
+            <form
+              onSubmit={(event) => {
+                // The modal can open over another form (an inspection): its
+                // submit must not reach that one.
+                event.stopPropagation();
+                formik.handleSubmit(event);
+              }}
+            >
               <Dialog.Body py="5">
                 <Stack gap="4">
                   {/* Make — pick from list or type manually */}
